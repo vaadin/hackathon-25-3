@@ -1,14 +1,14 @@
 # 10 Dev loop
 
-Measured on this application, on 25.3.0-beta1, on a JetBrains Runtime. Every number below is from a real edit to this repository, not from the documentation.
+Measured on this application, on 25.3.0-beta1, on a JetBrains Runtime. Every number below is from a real edit to this repository, not from the documentation. Epic 17 measures them again on 25.4.0-rc1 and replaces them.
 
 ## Installing it
 
 ```
-mvn flow:install-dev-cli
+mvn vaadin:install-dev-cli
 ```
 
-Not `vaadin:install-dev-cli`: in beta1 the `vaadin-maven-plugin` does not expose the goal, so `flow-maven-plugin` has to be declared and used instead. See `FEEDBACK-25.3.md`.
+From 25.4 the goal is on `vaadin-maven-plugin` again. On 25.3.0-beta1 it was not, so `flow-maven-plugin` had to be declared and the command was `mvn flow:install-dev-cli`. Epic 17 removes that plugin. See `FEEDBACK-25.3.md`.
 
 It writes, and all of it is committed like `mvnw`:
 

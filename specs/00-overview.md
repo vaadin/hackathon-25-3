@@ -85,6 +85,15 @@ Phase 1 is a complete application on its own and fully replaces the old Bakery. 
 
 If time runs out, cut phase 2 from the bottom of this order: 12, 08, 11, 09, 13, 10, 14.
 
+Features 15 and 16 were the two polish passes. Phase 3 moves the application to the next release:
+
+| Phase | Epic | Size |
+| --- | --- | --- |
+| 3 | 17 Upgrade to Vaadin 25.4.0-rc1, no behaviour change | M |
+| 3 | 18 What 25.4 adds, where it earns its place | L |
+
+Epic 17 is not optional and comes first: epic 18 is built on it. Inside epic 18 the stories are independent, and if time runs out they are cut in this order: CSP, PDF attachments, dictation, diagnostics, the rest.
+
 ## Use cases
 
 These are the acceptance tests, written in the language of the actor. Each one is expanded in the feature document that owns it.
@@ -267,3 +276,51 @@ The brief asks for all of 25.3, so what is not claimed has to be named, with a d
 | `TemporaryFileUploadHandler` | Out. Both uploads here are in memory by design: a product photo goes to the database and a note photograph goes to the model. Nothing needs a file on disk |
 | Geolocation, Fullscreen, Wake Lock, Web Share, Page Visibility, Screen Orientation | Out, and this is the one place where the brief and the application disagree on purpose. A bakery has no use for any of them, and the last line of **What we are building** stands: where a 25.3 API does not fit a real need, we do not force it. Clipboard is the exception and is used |
 | Load testing with Playwright | Out of this branch. It is a test tier of its own and the suite already has four |
+
+## 25.4 feature coverage
+
+The application moved to 25.4.0-rc1 in phase 3. The same rule as for 25.3: every 25.4 arrival is either claimed by one epic or named below with a decision. The list was checked against the documentation server's list of what 25.4 introduced, the rc1 release notes, and the rc1 artifacts on Maven Central.
+
+| 25.4 feature | Epic |
+| --- | --- |
+| Spring Boot 4.2, Node 26, the dependency changes in `vaadin-spring` and `vaadin-bom` | 17 |
+| Breadcrumbs and Switch stable, their flags removed | 17 |
+| AI classes renamed to `Ai` and `Llm`, `DatabaseProvider` to `QueryExecutor` | 17 |
+| `vaadin:install-dev-cli` under the `vaadin` prefix | 17 |
+| Grid body cells rendered with Lit, Date Picker calendar DOM, Form Layout labels aside by default | 17, retested |
+| `GridContextMenu.setDynamicContentProvider` and `DynamicContentContext` | 17, then 18 |
+| Hierarchical menu: `@Menu(parent)`, `MenuConfiguration.getMenuEntriesTree` | 18 |
+| `Upload#setCapture` | 18 |
+| Multi Select Combo Box select all button and its i18n | 18 |
+| `Button#setDisableOnClick(DisableOnClickMode.UNTIL_RESPONSE)` | 18 |
+| `LABEL_ASIDE` and Form Layout side labels | 18 |
+| `GridMultiSelectionModel#setSelectOnItemClick` | 18 |
+| `Button#setDownloadHandler`, `Download.onClick`, `DownloadTarget` | 18 |
+| `VaadinSecurityConfigurer.successUrlResolver` | 18 |
+| Navigation and request lifecycle events, `getDuration()` on RPC and data events | 18 |
+| `MessageInput#setSubmitDisabled` | 18 |
+| Browserless `roundTrip()`, `reload()`, upload testers, TestBench test ids | 18 |
+| PDF Viewer | 18 |
+| Content Security Policy, `warn` mode | 18 |
+
+### 25.4 arrivals no epic claims
+
+| Arrival | Decision |
+| --- | --- |
+| Content Security Policy, `strict` mode | Out for now. It is preview, and it refuses string JavaScript on the server, which the dictation add on uses. Epic 18 runs `warn` and lists what `strict` would refuse, which is what a decision needs |
+| Declared JavaScript: `@JsDefinition`, `@JsExpression`, `JavaScriptResult` | Not needed. The application calls no JavaScript of its own. It is the answer for an add on that wants to survive `strict`, which is a suggestion for the dictation add on rather than work here |
+| `DomEventData`, `DomEventFilter`, `addEventDataPath` | Not needed. No component of ours listens to DOM events directly |
+| `Element#addJsInitializer`, `Page#addDynamicImport`, `@JavaScript(type = MODULE)`, `@StyleSheet(layer)` | Not needed. One stylesheet, no scripts of ours |
+| `ExtendedClientDetails#getZoneId` | Not needed. Pickup times are the shop's local time, which is the time the customer has to be at the shop, whatever their browser says |
+| `RouteConfiguration#getUrl` with query parameters, `RouterLink` target and new tab | Not needed by any screen. The absolute tracking URL workaround is about the host, which this does not answer |
+| `NativeForm`, `Video`, `Audio`, `Source`, `Input#setAutocomplete` | Out. The login is Vaadin's own form and there is no media in a bakery |
+| Null safe converters on `Binder` | Taken only where a form converts by hand today. If none does, nothing is changed and this row says so |
+| `HasTextSelection`, `TabSheet#findTabContaining`, `Notification#getText`, heading levels on Dialog, Confirm Dialog and Card | Not needed by any screen as specified |
+| `QueryPage` for the grid assistant | Not needed. The grid assistant answers with one page of at most 500 rows by design |
+| Keycloak role mapping, `KeycloakOidcUserMapper`, session management through `expiredSessionStrategy` | Out. There is no identity provider; staff log in with the application's own users |
+| `failureHandler` on `VaadinSecurityConfigurer` | Not needed. The login view already says what went wrong |
+| HTTP range requests on download handlers | Not needed. The largest download is an invoice CSV |
+| Charts `ChartFunction` formatters | Not needed. The dashboard sets no formatter. If `strict` is ever taken, this is where a formatter would go |
+| LangChain4j provider | Out, as in 25.3: one provider, the real one |
+| Copilot: Kotlin view editing, browserless test generation, Component Gallery, optimistic updates | Documented in the demo script, as the 25.3 Copilot features are. The about view is still the Kotlin file that Kotlin editing is tried on |
+| Quarkus extension and CDI add on in the Flow repository, Java module path support, Hilla generator in Java | Out. A Spring Boot application with Flow views only |

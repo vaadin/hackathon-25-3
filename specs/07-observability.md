@@ -105,6 +105,8 @@ A dashboard that nobody reads is decoration. Each of these is a question the bak
 | Stale UI detector | `UI.getLastUpdateSentTimestamp` plus undelivered JavaScript invocation warnings | A background job that finished while nobody was listening |
 | Observability Kit | `ObservabilityStatus`, which looks the kit up by name rather than importing it | Where the other half is, or how to start it. Three links when it is running, and when it is not, the switch that is off and the command for development and for production |
 
+From 25.4 the view also reads the navigation and request lifecycle events, `NavigationStartedEvent` and `NavigationEndedEvent` with their outcome, and `RequestStartedEvent` and `RequestEndedEvent`, and takes durations from the `getDuration()` getters of the ended events instead of pairing start and end events itself. See `features/18-adopt-25-4.md`.
+
 The hidden column demonstration is written as an acceptance test, not just as a panel: open the order board, record the query count, hide the expensive column, reload the same page of data, and assert the count did not grow.
 
 ## Background work

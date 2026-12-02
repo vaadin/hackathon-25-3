@@ -2,6 +2,8 @@
 
 A rewrite of the Vaadin Bakery starter on Vaadin 25.3, built specification first. Read `specs/` before writing code. The specifications are the source of truth, not this file and not the existing code.
 
+The application is moving to 25.4.0-rc1: features 17 and 18 in `specs/features/` and their epics are the plan, and epic 17 is not done until the stack table below says 25.4.
+
 Start at `NEXT.md`: where the work stopped, what to do next, and the traps that are already known.
 
 ## Stack
@@ -40,10 +42,10 @@ scripts/               dataset and image generators
 
 ## Using the Vaadin MCP
 
-Always query the docs server before writing against a 25.3 API. It is a beta and knowledge of 25.2 is not good enough.
+Always query the docs server before writing against a 25.4 API. It is a release candidate, the documentation is indexed from 25.4.0-beta3, and knowledge of 25.3 is not good enough. Where the docs and the rc1 jars disagree, the jars win and the difference is a row in `specs/FEEDBACK-25.4.md`.
 
 - Endpoint: `https://mcp.vaadin.com/docs-java/docs`
-- Always pass `ui_language: "java"` and `vaadin_version: "25.3"`
+- Always pass `ui_language: "java"` and `vaadin_version: "25.4"`
 - This is a Vaadin Flow project. It is not React or Hilla
 
 ## Commands
@@ -84,7 +86,8 @@ Whenever you cannot do something the obvious way, write it down. This is not opt
 
 | What you hit | Where it goes |
 | --- | --- |
-| A 25.3 API that is missing, awkward, or documented but absent | `specs/FEEDBACK-25.3.md` |
+| A 25.4 API that is missing, awkward, or documented but absent | `specs/FEEDBACK-25.4.md` |
+| A 25.3 finding, still true or now fixed | Its row in `specs/FEEDBACK-25.3.md`, marked |
 | Something that behaves the same on 24.x and earlier 25.x | `specs/FEEDBACK-PLATFORM.md` |
 | Something that cannot be done at all | The same file, under missing APIs, saying what was impossible |
 | A bug you routed around | The same file, naming the workaround and the file it lives in |
@@ -95,4 +98,4 @@ Writing the row is half of it. Each finding becomes an issue in the repository t
 
 ## Preview APIs
 
-`specs/CHANGELOG-RISK.md` lists every preview, experimental or beta API in use, with its flag and its fallback. Read it before using a 25.3 component that is not in the stable set, and add to it if you introduce another one.
+`specs/CHANGELOG-RISK.md` lists every preview, experimental or beta API in use, with its flag and its fallback. Read it before using a component that is not in the stable set, and add to it if you introduce another one.

@@ -13,7 +13,15 @@ One pass is exempt, by design rather than by drift. During a vibe coding step no
 | End to end | TestBench, profile `it` | `*IT` | `mvn verify -Pit` | Only what needs a real browser. The profile starts the application on port 8081, runs every `*IT` against a local Chrome and stops it again. Surefire never sees these, because `*IT` does not match its default includes, so the ordinary gate needs no browser |
 | Live model | JUnit tag `live-ai` | `*Test` | `mvn test -Pai -Dsurefire.excludedGroups=` | The one test that leaves the machine. `LiveAssistantTest` proves the assistant really reaches OpenAI, which no mock can. Excluded from every default run |
 
-Browserless testing is free since 25.1 and needs neither a browser nor a servlet container, which is why it carries the bulk of the suite. `browserless-test` is versioned independently of the platform and is never hand pinned.
+Browserless testing is free since 25.1 and needs neither a browser nor a servlet container, which is why it carries the bulk of the suite. `browserless-test` was versioned independently of the platform up to 25.3 and is versioned with it from 25.4. Either way it is never hand pinned.
+
+What 25.4 changed for the tests:
+
+- `roundTrip()` runs pending `UI.access` tasks, and `reload()` simulates a browser reload. Epic 18 uses them where they replace a workaround.
+- Upload has testers of its own: `UploadButtonTester`, `UploadDropZoneTester`, `UploadFileListTester`. `test(uploadButton)` returns an `UploadButtonTester`, so a `ButtonTester<Button>` variable does not compile. With auto upload off, `upload()` leaves a file pending until `startUpload()`, and `removeFile(String)` removes the most recent file with that name.
+- The Kotlin extension functions are gone. The about view's test calls the helpers as plain functions.
+- TestBench finds elements by test id with `withTestId()` and `testId()`. A new IT uses them rather than an attribute selector.
+- `SelectElement.getItems()` no longer opens the popup: `openPopup()` first.
 
 ## What an assertion has to prove
 

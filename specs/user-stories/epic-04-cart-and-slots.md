@@ -21,7 +21,7 @@
 ### US-4.2: Cart page
 
 **Tasks:**
-- [x] Lines bound through `base/signals/Children.java`, quantity stepper, per line comment, remove
+- [x] Lines bound with `bindChildren` on the container, quantity stepper, per line comment, remove
 - [x] Zero quantity removes the line
 - [x] Net, VAT and gross as computed signals
 - [x] Flag lines whose product became unavailable, and block checkout until removed

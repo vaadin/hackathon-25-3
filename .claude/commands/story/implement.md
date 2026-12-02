@@ -3,7 +3,7 @@
 ## Before writing anything
 
 - Read the feature document and the story. The acceptance criteria are the contract.
-- Query the Vaadin MCP for every 25.3 API you are about to use, with `ui_language: "java"` and `vaadin_version: "25.3"`. Do not write from memory, this is a beta.
+- Query the Vaadin MCP for every 25.4 API you are about to use, with `ui_language: "java"` and `vaadin_version: "25.4"`. Do not write from memory, this is a release candidate.
 - Check `specs/CHANGELOG-RISK.md` if the API is preview. Use the adapter, add the fallback.
 
 ## Package layout
