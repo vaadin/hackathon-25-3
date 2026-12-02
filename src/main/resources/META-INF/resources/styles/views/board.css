@@ -671,13 +671,74 @@ vaadin-grid-cell-content:has(.order-board__edit) {
   align-self: flex-start;
 }
 
-/* What is waiting to be sent, and the way to change your mind about it. */
+/* What is waiting to be sent: a thumbnail beside the column of buttons, as
+   tall as the column, with the way to change your mind on its corner. Only
+   the height is set: the width is the photograph's own proportion, up to a
+   limit, so a landscape note stays landscape. The height is the column's row
+   count times a button, plus the gaps, rather than the column's own height,
+   because a picture sized from the rows sizes the rows back. */
 .phone-order__staged {
-  display: flex;
-  align-items: center;
-  gap: var(--vaadin-gap-xs, .25rem);
-  font-size: var(--vaadin-font-size-s, .875rem);
-  color: var(--vaadin-text-color-secondary);
+  grid-column: 2;
+  grid-row: 1 / -1;
+  align-self: start;
+  justify-self: start;
+  position: relative;
+}
+
+.phone-order__staged-zoom {
+  display: block;
+  padding: 0;
+  border: 1px solid var(--vaadin-border-color-secondary, rgba(0, 0, 0, .15));
+  border-radius: var(--vaadin-radius-m, .5rem);
+  background: none;
+  overflow: hidden;
+  cursor: zoom-in;
+}
+
+.phone-order__staged-zoom:focus-visible {
+  outline: 2px solid var(--vaadin-focus-ring-color, currentColor);
+  outline-offset: 2px;
+}
+
+.phone-order__staged-zoom img {
+  display: block;
+  height: calc(var(--_phone-order-rows) * var(--_phone-order-row) + (var(--_phone-order-rows) - 1) * var(--vaadin-gap-s, .5rem));
+  width: auto;
+  max-width: 9rem;
+  /* Only what is wider than the limit is cut, from both sides evenly. */
+  object-fit: cover;
+}
+
+.phone-order__staged .phone-order__staged-remove {
+  position: absolute;
+  inset-block-start: -.6rem;
+  inset-inline-end: -.6rem;
+  min-width: 0;
+  width: 1.5rem;
+  height: 1.5rem;
+  /* Two classes, because Aura pads the start of a tertiary button with an
+     icon through an element and attribute selector that one class loses to,
+     and the icon then sits off the circle and reads as a colon. */
+  padding: 0;
+  border-radius: 50%;
+  /* Solid, and lifted off the picture: it sits on a photograph of a note,
+     which is as light as the page, so neither a tertiary button's background
+     nor a hairline would tell it apart. */
+  background: var(--aura-background-color, var(--vaadin-background-color, #fff));
+  box-shadow:
+    0 0 0 1px var(--vaadin-border-color, rgba(0, 0, 0, .25)),
+    0 2px 6px rgba(0, 0, 0, .35);
+}
+
+/* The note at a size it can be read at, the whole of it on the screen. */
+.phone-order__photo-full {
+  display: block;
+  /* The dialog's content box, not the viewport: on a phone the dialog's own
+     padding is what a viewport width would overflow. */
+  max-width: min(100%, 60rem);
+  max-height: 75vh;
+  margin-inline: auto;
+  object-fit: contain;
 }
 
 .phone-order__ai-form {
@@ -717,24 +778,52 @@ vaadin-grid-cell-content:has(.order-board__edit) {
   box-sizing: border-box;
 }
 
-/* The one control that acts on the paste area, and the photograph beside it.
-   The upload is a file list with a button in it, so it brings its own block
-   margins: they go, or the line is taller than the button. */
-.phone-order__actions {
-  display: flex;
-  flex-wrap: wrap;
+/* The photograph buttons and the button that sends both, in one column and
+   all as wide as the widest, and the staged photograph beside the column. */
+.phone-order__action-grid {
+  display: grid;
+  /* The buttons as wide as the widest of them, the photograph right after
+     them rather than at the far edge of the panel. */
+  grid-template-columns: minmax(0, max-content) auto;
+  justify-content: start;
+  /* One button high, the same in both themes, so the photograph beside the
+     column can be given its height rather than read it from it: two rows, or
+     three where the camera is shown. */
+  --_phone-order-row: 2.25rem;
+  --_phone-order-rows: 2;
+  grid-template-rows: repeat(var(--_phone-order-rows), var(--_phone-order-row));
+  row-gap: var(--vaadin-gap-s, .5rem);
+  column-gap: var(--vaadin-gap-m, 1rem);
   align-items: center;
-  gap: var(--vaadin-gap-s, .5rem);
 }
 
-/* The photograph buttons, then the button that sends both, one row under the
-   other. */
-.phone-order__actions + .phone-order__actions {
-  margin-block-start: var(--vaadin-gap-s, .5rem);
+.phone-order__action-grid--camera {
+  --_phone-order-rows: 3;
+}
+
+.phone-order__action-grid > :is(vaadin-upload, vaadin-button) {
+  grid-column: 1;
+  width: 100%;
+}
+
+/* Lumo gives every button a margin above and below, Aura none; without it the
+   rows are a button high in both. The upload's own button fills the upload,
+   so the three read as one column. */
+.phone-order__action-grid vaadin-button {
+  margin-block: 0;
+  width: 100%;
+  justify-content: flex-start;
+}
+
+.phone-order__action-grid vaadin-upload::part(primary-buttons) {
+  width: 100%;
 }
 
 .phone-order__photo {
   padding: 0;
+  /* Aura draws a border round the upload, which is a drop zone elsewhere and
+     only a button here: with it the button inside is narrower than Fill. */
+  border: 0;
 }
 
 /* What the assistant wrote, in the flow of the page rather than as a badge on

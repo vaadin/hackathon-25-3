@@ -36,6 +36,9 @@ import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.shared.DisableOnClickMode;
 import com.vaadin.flow.component.formlayout.FormLayout;
 import com.vaadin.flow.component.html.Div;
+import com.vaadin.flow.component.html.NativeButton;
+import com.vaadin.flow.component.dialog.Dialog;
+import com.vaadin.flow.component.html.Image;
 import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.Icon;
@@ -394,7 +397,7 @@ public class PhoneOrderView extends MasterDetailLayout {
                     })
                     .withAssistantName(getTranslation("app.name"))
                     .build();
-            panel.add(whatTheySaid, actions(), stagedPhoto, filled, messages);
+            panel.add(whatTheySaid, actions(), filled, messages);
             assistantReady = true;
         } catch (RuntimeException unavailable) {
             // A licence the machine does not have, or the components switched
@@ -431,9 +434,18 @@ public class PhoneOrderView extends MasterDetailLayout {
         // camera is shown only on a touch device, where it saves the step of
         // the system's own menu.
         camera = attachment(VaadinIcon.CAMERA, "assistant.photo.camera", UploadCapture.ENVIRONMENT);
+        // One column of buttons, all as wide as the widest, and the staged
+        // photograph beside the whole column, as tall as it. A touch device
+        // has one row more, the camera, and the column says so, because the
+        // photograph is given the column's height rather than read from it.
+        var actions = new Div(photo, camera, fill, stagedPhoto);
+        actions.addClassName("phone-order__action-grid");
         camera.setVisible(false);
         camera.whenAttached(ui -> {
-            ui.getPage().retrieveExtendedClientDetails(details -> camera.setVisible(details.isTouchDevice()));
+            ui.getPage().retrieveExtendedClientDetails(details -> {
+                camera.setVisible(details.isTouchDevice());
+                actions.setClassName("phone-order__action-grid--camera", details.isTouchDevice());
+            });
             return () -> {
             };
         });
@@ -443,14 +455,7 @@ public class PhoneOrderView extends MasterDetailLayout {
 
         filled.addClassName("phone-order__filled");
         filled.setVisible(false);
-
-        // What the assistant reads first, the words above and the photograph
-        // here, and the button that hands both to it under them.
-        var attach = new Div(photo, camera);
-        attach.addClassName("phone-order__actions");
-        var send = new Div(fill);
-        send.addClassName("phone-order__actions");
-        return new Div(attach, send);
+        return actions;
     }
 
     /**
@@ -491,24 +496,58 @@ public class PhoneOrderView extends MasterDetailLayout {
         return upload;
     }
 
-    /** What is waiting to be sent, and the way to change your mind about it. */
+    /**
+     * What is waiting to be sent, and the way to change your mind about it.
+     *
+     * The picture itself, beside the buttons that took it: a file name says
+     * nothing about whether the note is legible, cut off or the wrong one, and
+     * a phone names every photograph the same way. Seeing it here is the last
+     * moment it costs nothing to take another. A thumbnail is too small to
+     * read a scribble, so it opens full size on a click.
+     */
     private void showStagedPhoto() {
         stagedPhoto.removeAll();
         stagedPhoto.setVisible(staged != null);
         if (staged == null) {
             return;
         }
-        var name = new Span(staged.name());
+        var photograph = staged;
+        // A button rather than a clickable image, so the keyboard and a screen
+        // reader reach it too.
+        var zoom = new NativeButton("", event -> openPhoto(photograph));
+        zoom.addClassName("phone-order__staged-zoom");
+        zoom.add(new Image(photograph.data(), photograph.name(), photograph.mimeType()));
+        Translations.bind(zoom, text -> {
+            zoom.getElement().setAttribute("aria-label", text);
+            zoom.getElement().setAttribute("title", text);
+        }, "assistant.photo.zoom", photograph.name());
+
         var drop = new Button(new Icon(VaadinIcon.CLOSE_SMALL), event -> {
             staged = null;
             showStagedPhoto();
         });
         drop.addThemeVariants(ButtonVariant.TERTIARY);
+        drop.addClassName("phone-order__staged-remove");
         Translations.bind(drop, text -> {
             drop.setAriaLabel(text);
             drop.setTooltipText(text);
         }, "assistant.photo.remove");
-        stagedPhoto.add(Translations.bindText(new Span(), "assistant.photo.staged"), name, drop);
+        stagedPhoto.add(zoom, drop);
+    }
+
+    /** The photograph at the size it was taken, as far as the screen allows. */
+    private void openPhoto(AiAttachment photograph) {
+        var full = new Image(photograph.data(), photograph.name(), photograph.mimeType());
+        full.addClassName("phone-order__photo-full");
+        Translations.bind(full, full::setAlt, "assistant.photo.preview");
+        var dialog = new Dialog(full);
+        dialog.addClassName("phone-order__photo-dialog");
+        dialog.setHeaderTitle(photograph.name());
+        var close = new Button(new Icon(VaadinIcon.CLOSE_SMALL), event -> dialog.close());
+        close.addThemeVariants(ButtonVariant.TERTIARY);
+        Translations.bind(close, close::setAriaLabel, "assistant.photo.close");
+        dialog.getHeader().add(close);
+        dialog.open();
     }
 
     /**
@@ -717,6 +756,11 @@ public class PhoneOrderView extends MasterDetailLayout {
     /** The note the barista keeps for the kitchen, which takes dictation with or without the assistant. */
     TextArea internalNoteField() {
         return internalNote;
+    }
+
+    /** What is waiting to ride with the next prompt, for the test that asserts it can be seen. */
+    Div stagedPhoto() {
+        return stagedPhoto;
     }
 
     /** The two photograph uploads, for the test that asserts how each one asks for a picture. */

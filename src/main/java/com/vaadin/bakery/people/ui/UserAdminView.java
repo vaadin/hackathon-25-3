@@ -9,6 +9,7 @@ import com.vaadin.bakery.people.User;
 import com.vaadin.bakery.people.UserRepository;
 import com.vaadin.bakery.people.UserService;
 import com.vaadin.flow.component.checkbox.Switch;
+import com.vaadin.flow.component.checkbox.SwitchVariant;
 import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.crud.BinderCrudEditor;
 import com.vaadin.flow.component.crud.Crud;
@@ -141,6 +142,9 @@ public class UserAdminView extends VerticalLayout {
 
     private Switch lockToggle(User user) {
         var toggle = new Switch(user.isLocked());
+        // A grid row is one line of text high, and the full size switch is
+        // the tallest thing in it. Aura only: Lumo has no small switch.
+        toggle.addThemeVariants(SwitchVariant.AURA_SMALL);
         toggle.addValueChangeListener(event -> {
             users.setLocked(user, event.getValue());
             refresh();

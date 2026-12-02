@@ -165,4 +165,43 @@ class FormFillingBrowserlessTest extends SpringBrowserlessTest {
                 java.util.Arrays.asList(null, com.vaadin.flow.component.upload.UploadCapture.ENVIRONMENT),
                 captures, "the photo upload asks for no camera, the camera one for the rear");
     }
+
+    /**
+     * A photograph is shown before it is sent, and opens full size on a click,
+     * so a blurred or wrong note is caught while taking another costs nothing. Live only for the same reason
+     * as the test above.
+     */
+    @Test
+    void aPhotographIsShownBeforeItIsSentAndOpensFullSize() {
+        navigate(PhoneOrderView.class);
+        var view = find(PhoneOrderView.class).single();
+        byte[] png = java.util.Base64.getDecoder().decode(
+                "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==");
+
+        test(view.photoUploads().get(0)).upload("note.png", "image/png", png);
+
+        var staged = view.stagedPhoto();
+        org.junit.jupiter.api.Assertions.assertTrue(staged.isVisible(), "the staged photo is on the screen");
+        var zoom = staged.getChildren()
+                .filter(com.vaadin.flow.component.html.NativeButton.class::isInstance)
+                .map(com.vaadin.flow.component.html.NativeButton.class::cast)
+                .findFirst()
+                .orElseThrow(() -> new AssertionError("no thumbnail of the staged photo"));
+        var thumbnail = (com.vaadin.flow.component.html.Image) zoom.getChildren().findFirst().orElseThrow();
+        org.junit.jupiter.api.Assertions.assertFalse(thumbnail.getSrc().isBlank(), "the thumbnail has a source");
+        org.junit.jupiter.api.Assertions.assertEquals(zoom.getTranslation("assistant.photo.zoom", "note.png"),
+                zoom.getElement().getAttribute("aria-label"));
+
+        test(zoom).click();
+
+        var dialog = find(com.vaadin.flow.component.dialog.Dialog.class).single();
+        org.junit.jupiter.api.Assertions.assertTrue(dialog.isOpened(), "the photograph opens full size");
+        var full = dialog.getChildren()
+                .filter(com.vaadin.flow.component.html.Image.class::isInstance)
+                .map(com.vaadin.flow.component.html.Image.class::cast)
+                .findFirst()
+                .orElseThrow(() -> new AssertionError("no photograph in the dialog"));
+        org.junit.jupiter.api.Assertions.assertEquals(
+                java.util.Optional.of(full.getTranslation("assistant.photo.preview")), full.getAlt());
+    }
 }

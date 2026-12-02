@@ -10,6 +10,7 @@ import com.vaadin.bakery.base.i18n.Translations;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.checkbox.Switch;
+import com.vaadin.flow.component.checkbox.SwitchVariant;
 import com.vaadin.flow.component.gridpro.GridPro;
 import com.vaadin.bakery.base.ui.RowActions;
 import com.vaadin.bakery.catalogue.Category;
@@ -195,6 +196,9 @@ public class ProductAdminView extends VerticalLayout {
 
     private Switch toggle(boolean value, java.util.function.Consumer<Boolean> onChange) {
         var toggle = new Switch(value);
+        // A grid row is one line of text high, and the full size switch is
+        // the tallest thing in it. Aura only: Lumo has no small switch.
+        toggle.addThemeVariants(SwitchVariant.AURA_SMALL);
         toggle.addValueChangeListener(event -> {
             onChange.accept(event.getValue());
             Notification.show(getTranslation("admin.saved"));
