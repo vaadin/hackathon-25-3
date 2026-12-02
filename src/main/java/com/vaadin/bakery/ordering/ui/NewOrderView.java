@@ -13,6 +13,7 @@ import com.vaadin.bakery.people.Role;
 import com.vaadin.flow.component.InputMode;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
+import com.vaadin.flow.component.shared.DisableOnClickMode;
 import com.vaadin.flow.component.formlayout.FormLayout;
 import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.icon.Icon;
@@ -102,6 +103,8 @@ public class NewOrderView extends VerticalLayout implements BoardPanel {
             }
         }), "board.editor.save");
         save.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+        // A double click saves one order.
+        save.setDisableOnClick(DisableOnClickMode.UNTIL_RESPONSE);
         add(save);
     }
 

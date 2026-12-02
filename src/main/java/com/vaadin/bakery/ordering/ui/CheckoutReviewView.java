@@ -75,6 +75,10 @@ public class CheckoutReviewView extends VerticalLayout {
         var place = Translations.bindText(new Button("", event ->
                 place(state, cart, orders, problems)), "checkout.place");
         place.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+        // Not disabled on click, although a double click is exactly what that is
+        // for: 25.4 refuses disable on click on a button whose enabled state is
+        // bound to a signal, and this one is, to the two steps and the basket.
+        // The row is in specs/FEEDBACK-25.4.md.
         // One computed signal over the two step validities and the basket.
         place.bindEnabled(Signal.computed(() -> state.contactValid().get()
                 && state.slotValid().get()

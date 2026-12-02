@@ -95,6 +95,7 @@ public class SecurityConfiguration {
                 // on the host root. "." resolves against the page's base,
                 // which is the application root whatever the prefix.
                 .with(VaadinSecurityConfigurer.vaadin(), vaadin -> vaadin.loginView(LoginView.class)
+                        .successUrlResolver(RoleLanding::resolve)
                         .logoutSuccessHandler((request, response, authentication) -> {
                             var ui = UI.getCurrent();
                             if (ui != null) {

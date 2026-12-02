@@ -27,10 +27,22 @@ class InvoiceCsvExportIT extends BrowserIT {
     void exportingAsksTheServerForAFileAndGetsOne() {
         signIn("admin@bakery.test", "admin");
         open("/admin/invoices");
-        var link = waitFor(By.cssSelector(".invoice-list__export"));
+        var button = waitFor(By.cssSelector(".invoice-list__export"));
 
-        var href = link.getAttribute("href");
-        assertTrue(href != null && !href.isBlank(), "the export is a link with a target, not a click handler");
+        // A button that downloads, since 25.4: its click hands a URL to the
+        // client's download helper, which saves it. The helper is replaced for
+        // the length of one click so that the URL is caught rather than saved,
+        // because an automated browser that really downloads is the hazard
+        // this test exists to avoid. What it then fetches is what the browser
+        // would have saved.
+        ((org.openqa.selenium.JavascriptExecutor) getDriver()).executeScript(
+                "window.__caught = null;"
+                        + "window.Vaadin.Flow.download.start = function (url) { window.__caught = url; };");
+        button.click();
+        waitUntil("return window.__caught !== null;");
+        var href = (String) ((org.openqa.selenium.JavascriptExecutor) getDriver())
+                .executeScript("return window.__caught;");
+        assertTrue(href != null && !href.isBlank(), "the click asks the client to download a URL");
 
         var answer = (Map<String, Object>) ((org.openqa.selenium.JavascriptExecutor) getDriver())
                 .executeAsyncScript(

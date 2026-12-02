@@ -12,6 +12,7 @@ import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.combobox.MultiSelectComboBox;
+import com.vaadin.flow.component.combobox.MultiSelectComboBoxI18n;
 import com.vaadin.flow.component.formlayout.FormLayout;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H2;
@@ -168,6 +169,14 @@ public class StorefrontView extends MasterDetailLayout implements HasUrlParamete
         // selected chips in the old language.
         Translations.onLocale(allergens, locale ->
                 allergens.setItemLabelGenerator(item -> getTranslation(locale, item.translationKey())));
+        // "Show me only what is free of all of these" is the usual question, and
+        // without this it took one click per allergen. New in 25.4.
+        allergens.setSelectAllButtonVisible(true);
+        Translations.onLocale(allergens, locale -> allergens.setI18n(new MultiSelectComboBoxI18n()
+                .setSelectAll(getTranslation(locale, "catalogue.allergens.selectAll"))
+                .setDeselectAll(getTranslation(locale, "catalogue.allergens.deselectAll"))
+                .setSelectFiltered(getTranslation(locale, "catalogue.allergens.selectFiltered"))
+                .setDeselectFiltered(getTranslation(locale, "catalogue.allergens.deselectFiltered"))));
         // The signal holds translation keys, because that is what the URL
         // carries and what survives a language change; the field holds the
         // allergens themselves. Same conversion, both ways.

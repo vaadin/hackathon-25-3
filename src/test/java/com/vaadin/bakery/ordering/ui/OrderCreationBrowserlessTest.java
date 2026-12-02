@@ -308,4 +308,17 @@ class OrderCreationBrowserlessTest extends SpringBrowserlessTest {
         assertEquals("Owner", reloaded.getLastName());
         assertEquals("+34600000001", reloaded.getPhone());
     }
+
+    /** ADOPT-05. Saving a counter order disables the button until the server has answered. */
+    @Test
+    void saveCannotBeClickedTwice() {
+        TestLogin.asBarista();
+        navigate(OrderBoardView.class);
+        test(find(Button.class).withAriaLabel("New order").single()).click();
+
+        var save = find(Button.class).withText("Save").single();
+
+        assertEquals(com.vaadin.flow.component.shared.DisableOnClickMode.UNTIL_RESPONSE,
+                save.getDisableOnClickMode());
+    }
 }

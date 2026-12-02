@@ -200,5 +200,4 @@ class PhoneOrderBrowserlessTest extends SpringBrowserlessTest {
         assertEquals(ordersBefore, orders.count(), "no order was placed without a chosen slot");
         assertEquals(customersBefore, customerRepository.count(), "no customer was created either");
     }
-
 }

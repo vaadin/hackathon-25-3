@@ -38,7 +38,7 @@ import org.springframework.core.env.Environment
 @Route("about")
 @PageTitle("About")
 // order is a double in the Java annotation, which Kotlin will not widen for you
-@Menu(order = 90.0, title = "About", icon = "vaadin:info-circle")
+@Menu(order = 90.0, title = "About", icon = "vaadin:info-circle", parent = com.vaadin.bakery.catalogue.ui.StorefrontView::class)
 @AnonymousAllowed
 class AboutView(
     private val environment: Environment,

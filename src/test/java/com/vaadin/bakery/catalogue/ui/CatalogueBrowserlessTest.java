@@ -134,4 +134,19 @@ class CatalogueBrowserlessTest extends SpringBrowserlessTest {
                 .toList();
         assertEquals(drinks, visibleProductNames().stream().sorted().toList());
     }
+
+    /** ADOPT-04. The allergen filter offers select all, in the UI language. */
+    @Test
+    void theAllergenFilterOffersSelectAllInSpanish() {
+        com.vaadin.flow.component.UI.getCurrent().setLocale(new java.util.Locale("es"));
+        navigate(StorefrontView.class);
+
+        @SuppressWarnings("unchecked")
+        var filter = (com.vaadin.flow.component.combobox.MultiSelectComboBox<com.vaadin.bakery.catalogue.Allergen>)
+                find(com.vaadin.flow.component.combobox.MultiSelectComboBox.class).single();
+
+        assertTrue(filter.isSelectAllButtonVisible(), "the button is shown");
+        assertEquals("Excluir todos", filter.getI18n().getSelectAll());
+        assertEquals("No excluir ninguno", filter.getI18n().getDeselectAll());
+    }
 }

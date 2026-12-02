@@ -147,4 +147,22 @@ class FormFillingBrowserlessTest extends SpringBrowserlessTest {
 
         assertTrue(find(PhoneOrderView.class).single().controller().isSourceTrackingEnabled());
     }
+
+    /**
+     * ADOPT-03. The camera button opens the rear camera, through the 25.4
+     * setter rather than a property set by name. Live only because the
+     * buttons belong to the assistant's panel, and the panel is built only
+     * when a model answers.
+     */
+    @Test
+    void theCameraButtonAsksForTheRearCamera() {
+        navigate(PhoneOrderView.class);
+        var captures = find(PhoneOrderView.class).single().photoUploads().stream()
+                .map(com.vaadin.flow.component.upload.Upload::getCapture)
+                .toList();
+
+        org.junit.jupiter.api.Assertions.assertEquals(
+                java.util.Arrays.asList(null, com.vaadin.flow.component.upload.UploadCapture.ENVIRONMENT),
+                captures, "the photo upload asks for no camera, the camera one for the rear");
+    }
 }

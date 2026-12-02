@@ -1,5 +1,11 @@
 package com.vaadin.bakery.ordering.ui;
 
+import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.dialog.Dialog;
+import com.vaadin.flow.component.pdfviewer.PdfViewer;
+import com.vaadin.flow.component.pdfviewer.PdfViewerI18n;
+import com.vaadin.flow.server.streams.DownloadHandler;
+import com.vaadin.flow.server.streams.DownloadResponse;
 import com.vaadin.bakery.ordering.OrderMessageLine;
 import com.vaadin.bakery.ordering.OrderService;
 import com.vaadin.bakery.people.User;
@@ -36,6 +42,7 @@ public class ConversationPanel extends Composite<Div> {
     private final String authorName;
     private final MessageList list = new MessageList();
     private final java.util.function.Supplier<List<Event>> events;
+    private Dialog pdfDialog;
 
     /**
      * Something that happened to the order rather than something somebody said,
@@ -73,6 +80,15 @@ public class ConversationPanel extends Composite<Div> {
             getContent().addClassName("conversation--merged");
         }
         getContent().add(list);
+        // A PDF opens where it is, in the viewer 25.4 brings, rather than as a
+        // download that takes the reader away from the order. Anything else
+        // keeps the link the component gives it.
+        list.addAttachmentClickListener(event -> {
+            var attachment = event.getAttachment();
+            if ("application/pdf".equals(attachment.mimeType())) {
+                openPdf(attachment);
+            }
+        });
 
         if (closed) {
             getContent().add(Translations.bindText(new Paragraph(), "conversation.closed"));
@@ -162,15 +178,25 @@ public class ConversationPanel extends Composite<Div> {
                 // Served by the application from the database, never from a path
                 // somebody uploaded.
                 item.setAttachments(message.attachments().stream()
+                        // Name, URL, type, in that order. The two strings were
+                        // the other way round from the start, so every attachment
+                        // linked to "image/png" and its type was a path: nothing
+                        // opened, and nothing said why.
                         .map(attachment -> new MessageListItem.Attachment(attachment.filename(),
-                                attachment.contentType(), "attachments/" + attachment.id()))
+                                "attachments/" + attachment.id(), attachment.contentType()))
                         .toList());
             }
             items.add(item);
-            rows.add(java.util.Map.entry(message.sentAt(), events == null ? item
-                    : line(message.sentAt(), message.fromStaff()
-                            ? getTranslation("conversation.bakery")
-                            : OrderDetailView.firstName(message.authorName()), message.text())));
+            MessageListItem shown = item;
+            if (events != null) {
+                shown = line(message.sentAt(), message.fromStaff()
+                        ? getTranslation("conversation.bakery")
+                        : OrderDetailView.firstName(message.authorName()), message.text());
+                // The merged log shows the attachments too, so that staff can
+                // open a document from the order itself.
+                shown.setAttachments(item.getAttachments());
+            }
+            rows.add(java.util.Map.entry(message.sentAt(), shown));
         }
         if (events == null) {
             list.setItems(items);
@@ -179,6 +205,60 @@ public class ConversationPanel extends Composite<Div> {
         // One order, one chronology.
         rows.sort(java.util.Map.Entry.comparingByKey());
         list.setItems(rows.stream().map(java.util.Map.Entry::getValue).toList());
+    }
+
+    /**
+     * The viewer in a dialog, on bytes read through the service for this
+     * order alone. The id comes from the attachment's own link, and an id that
+     * is not this order's answers nothing.
+     */
+    private void openPdf(MessageListItem.Attachment attachment) {
+        var url = attachment.url();
+        Long id;
+        try {
+            id = Long.valueOf(url.substring(url.lastIndexOf('/') + 1));
+        } catch (NumberFormatException notOurs) {
+            return;
+        }
+        var file = orders.attachment(reference, id);
+        if (file.isEmpty()) {
+            return;
+        }
+        var viewer = new PdfViewer(DownloadHandler.fromInputStream(event -> new DownloadResponse(
+                new java.io.ByteArrayInputStream(file.get().data()), file.get().filename(),
+                file.get().contentType(), file.get().data().length)));
+        viewer.setFileName(file.get().filename());
+        // The dialog already names the file, so the viewer's own header would
+        // say it twice; without it the toolbar stays open.
+        viewer.setHeaderVisible(false);
+        viewer.setSizeFull();
+        viewer.setI18n(new PdfViewerI18n()
+                .setPreviousPage(getTranslation("pdf.previousPage"))
+                .setNextPage(getTranslation("pdf.nextPage"))
+                .setPageError(getTranslation("pdf.pageError"))
+                .setZoomIn(getTranslation("pdf.zoomIn"))
+                .setZoomOut(getTranslation("pdf.zoomOut"))
+                .setPageWidth(getTranslation("pdf.pageWidth"))
+                .setPageFit(getTranslation("pdf.pageFit"))
+                .setDocument(getTranslation("pdf.document"))
+                .setLink(getTranslation("pdf.link"))
+                .setGoToPage(getTranslation("pdf.goToPage"))
+                .setExternalLink(getTranslation("pdf.externalLink"))
+                .setDownload(getTranslation("pdf.download")));
+        var dialog = new Dialog(viewer);
+        dialog.setHeaderTitle(file.get().filename());
+        dialog.setWidth("min(60rem, 95vw)");
+        dialog.setHeight("85vh");
+        dialog.addClassName("conversation__pdf");
+        var close = Translations.bindText(new Button("", click -> dialog.close()), "pdf.close");
+        dialog.getFooter().add(close);
+        dialog.open();
+        pdfDialog = dialog;
+    }
+
+    /** The open PDF dialog, for the test that opens one. */
+    Dialog pdfDialog() {
+        return pdfDialog;
     }
 
     public MessageList list() {

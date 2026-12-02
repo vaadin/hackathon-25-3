@@ -16,7 +16,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.ActiveProfiles;
 
 /**
@@ -30,13 +29,6 @@ import org.springframework.test.context.ActiveProfiles;
 @SpringBootTest(classes = Application.class,
         properties = "bakery.kitchen.stale-after=PT2M")
 @ActiveProfiles("test")
-// A class that writes to a shared signal needs a context of its own, and it
-// needs it BEFORE rather than AFTER. The signal is an application singleton and
-// the browserless signal environment is per class: inheriting a context whose
-// environment has been replaced leaves the signal writable in name only, its
-// writes dropped and their operations never completing. See
-// specs/FEEDBACK-25.3.md.
-@DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_CLASS)
 class StaleTicketBrowserlessTest extends SpringBrowserlessTest {
 
     @Autowired

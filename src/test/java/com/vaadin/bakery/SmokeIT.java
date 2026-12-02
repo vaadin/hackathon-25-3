@@ -45,6 +45,14 @@ class SmokeIT extends BrowserIT {
         open("/orders");
         assertTrue(navigationOffers("orders"), "the board is in the counter's menu");
         assertTrue(!navigationOffers("admin/users"), "and the staff list is not: " + navigation());
+        // ADOPT-02. Built from the 25.4 route tree, which nests the counter
+        // order under the board, and still shown side by side with it in one
+        // group, as it was when the groups were built from a flat list.
+        assertTrue(script("var item = document.querySelector('vaadin-side-nav-item[path=\"orders/new\"]');"
+                + "var parent = item && item.parentElement;"
+                + "return parent != null && !parent.hasAttribute('path')"
+                + "  && parent.querySelector('vaadin-side-nav-item[path=\"orders\"]') != null;")
+                .equals(Boolean.TRUE), "the counter order sits beside the board under Operations: " + navigation());
         assertTrue(count("vaadin-grid") == 1, "the board is a grid at " + whereAmI());
         assertTrue(rows() > 0, "with orders in it, found " + rows());
 

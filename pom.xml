@@ -101,6 +101,12 @@
             <groupId>com.vaadin</groupId>
             <artifactId>vaadin-dashboard-flow</artifactId>
         </dependency>
+        <!-- PDF attachments open in place. Commercial, and a preview in 25.4
+             behind the pdfViewerComponent flag; see CHANGELOG-RISK.md. -->
+        <dependency>
+            <groupId>com.vaadin</groupId>
+            <artifactId>vaadin-pdf-viewer-flow</artifactId>
+        </dependency>
         <!-- The orchestrator, the provider interface and the policy hooks are
              free. Only the form, grid and chart controllers are not, and they
              check their licence when they are constructed, which is why the
@@ -112,6 +118,15 @@
         <dependency>
             <groupId>com.vaadin</groupId>
             <artifactId>vaadin-ai-extensions-flow</artifactId>
+        </dependency>
+        <!-- Dictation on the counter order. A third party add on, formerly Voice
+             Engine (org.vaadin.addons.manolo:voice-engine 2.x): 3.0.0 renamed it,
+             moved it to these coordinates and the org.vaadin.webspeech package,
+             and rewrote its API. Built against 25.3.5; see CHANGELOG-RISK.md. -->
+        <dependency>
+            <groupId>org.parttio</groupId>
+            <artifactId>web-speech</artifactId>
+            <version>3.0.0</version>
         </dependency>
 
         <dependency>

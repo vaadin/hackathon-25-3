@@ -586,6 +586,19 @@ function emit(dialect) {
     messages.map((m) => [m.id, 0, m.orderId, m.position, q(m.authorName), bool(m.fromStaff), m.authorId ?? 'null',
       q(m.text), q(m.sentAt), bool(m.readByStaff)]));
 
+  // One PDF attachment, so the conversation has a document to open in the PDF
+  // viewer. Built here rather than read from a file, and without the seeded
+  // random generator, so adding it moved nothing else in the dataset. It hangs
+  // off the first customer message that asks about a cake.
+  const brief = messages.find((m) => !m.fromStaff && m.text.includes('cake'));
+  const pdf = cakeBrief();
+  const pdfLiteral = dialect === 'postgresql'
+    ? `decode('${pdf.toString('hex')}', 'hex')`
+    : `X'${pdf.toString('hex')}'`;
+  insert('order_message_attachment', ['id', 'version', 'message_id', 'position', 'filename', 'content_type',
+    'size_bytes', 'data'],
+    [[ATTACHMENT_ID, 0, brief.id, 0, q('cake-brief.pdf'), q('application/pdf'), pdf.length, pdfLiteral]]);
+
   insert('invoice', ['id', 'version', 'number', 'order_id', 'status', 'issued_at', 'due_at', 'billing_name',
     'billing_email', 'street', 'postal_code', 'city', 'country', 'vat_id', 'net_cents', 'vat_cents', 'gross_cents',
     'paid', 'paid_at'],
@@ -606,6 +619,40 @@ function emit(dialect) {
     push(`alter sequence entity_seq restart with ${Math.max(10000, highest)};`);
   }
   return out.join('\n') + '\n';
+}
+
+/** Clear of every generated identifier and below where the sequence restarts. */
+const ATTACHMENT_ID = Math.max(orderItems.length, orders.length, customers.length, invoiceLines.length) + 999;
+
+/**
+ * A one page PDF a customer might send with a cake order: valid, small, and
+ * readable by any viewer. The cross reference table is computed from the
+ * offsets, which is the part a hand written PDF gets wrong.
+ */
+function cakeBrief() {
+  const lines = ['Cake brief', 'Two tiers, lemon sponge, raspberry filling.',
+    'Pale yellow icing, no nuts.', 'Message on top: Happy 40th, Marta.', 'Pickup Saturday morning.'];
+  const text = lines.map((line, index) =>
+    `BT /F1 ${index === 0 ? 20 : 12} Tf 72 ${740 - index * 28} Td (${line}) Tj ET`).join('\n');
+  const objects = [
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R ' +
+      '/Resources << /Font << /F1 5 0 R >> >> >>',
+    `<< /Length ${text.length} >>\nstream\n${text}\nendstream`,
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+  ];
+  let body = '%PDF-1.4\n';
+  const offsets = [];
+  objects.forEach((object, index) => {
+    offsets.push(body.length);
+    body += `${index + 1} 0 obj\n${object}\nendobj\n`;
+  });
+  const xref = body.length;
+  body += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
+  offsets.forEach((offset) => { body += `${String(offset).padStart(10, '0')} 00000 n \n`; });
+  body += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+  return Buffer.from(body, 'latin1');
 }
 
 const outDir = process.argv.includes('--out')

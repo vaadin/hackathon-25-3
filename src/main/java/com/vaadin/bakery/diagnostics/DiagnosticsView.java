@@ -128,7 +128,33 @@ public class DiagnosticsView extends VerticalLayout {
 
         panels.add(panel(getTranslation(locale, "diagnostics.rpc"),
                 row(getTranslation(locale, "diagnostics.rpc.invocations"), recorder.rpcInvocations()),
+                row(getTranslation(locale, "diagnostics.rpc.longest"), recorder.longestRpcMillis()),
                 row(getTranslation(locale, "diagnostics.rpc.undelivered"), recorder.undeliveredInvocations())));
+
+        panels.add(panel(getTranslation(locale, "diagnostics.requests"),
+                row(getTranslation(locale, "diagnostics.requests.count"), recorder.requests()),
+                row(getTranslation(locale, "diagnostics.requests.failed"), recorder.failedRequests()),
+                row(getTranslation(locale, "diagnostics.requests.average"), recorder.averageRequestMillis()),
+                row(getTranslation(locale, "diagnostics.requests.longest"), recorder.longestRequestMillis())));
+
+        // Navigations by route and by how they ended. The outcomes are the
+        // platform's own: completed, postponed by a leave guard, failed into an
+        // error view, or not shown by the server at all.
+        var outcomes = java.util.List.of("Completed", "Postponed", "Failed", "NotShown");
+        var navigations = new Table();
+        navigations.setCaptionText(getTranslation(locale, "diagnostics.navigation"));
+        var header = new java.util.ArrayList<String>();
+        header.add(getTranslation(locale, "diagnostics.navigation.route"));
+        outcomes.forEach(outcome -> header.add(getTranslation(locale, "diagnostics.navigation." + outcome)));
+        navigations.addHeaderRow(header.toArray(String[]::new));
+        recorder.navigations().forEach((route, counts) -> {
+            var cells = new java.util.ArrayList<String>();
+            outcomes.forEach(outcome -> cells.add(String.valueOf(counts.getOrDefault(outcome, 0L))));
+            navigations.addRowWithHeader(route, cells.toArray(String[]::new));
+        });
+        var navigationPanel = new Div(navigations);
+        navigationPanel.addClassNames("panel", "diagnostics__panel");
+        panels.add(navigationPanel);
 
         panels.add(panel(getTranslation(locale, "diagnostics.data"),
                 row(getTranslation(locale, "diagnostics.data.count"), recorder.dataCountQueries()),

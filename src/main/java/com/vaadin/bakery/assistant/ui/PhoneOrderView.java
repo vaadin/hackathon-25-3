@@ -33,6 +33,7 @@ import com.vaadin.flow.component.badge.BadgeVariant;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.button.ButtonVariant;
+import com.vaadin.flow.component.shared.DisableOnClickMode;
 import com.vaadin.flow.component.formlayout.FormLayout;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H2;
@@ -45,8 +46,10 @@ import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.notification.NotificationVariant;
 import com.vaadin.flow.component.textfield.EmailField;
 import com.vaadin.flow.component.textfield.TextArea;
+import com.vaadin.bakery.base.ui.Dictation;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.component.upload.Upload;
+import com.vaadin.flow.component.upload.UploadCapture;
 import com.vaadin.flow.server.streams.UploadHandler;
 import com.vaadin.flow.component.ai.common.AiAttachment;
 import com.vaadin.flow.component.ai.common.ConfidenceLevel;
@@ -178,6 +181,7 @@ public class PhoneOrderView extends MasterDetailLayout {
         Translations.bind(internalNote, internalNote::setLabel, "assistant.internalNote");
         internalNote.setId("internalNote");
         internalNote.setHeight("4rem");
+        internalNote.setSuffixComponent(Dictation.forField(internalNote));
 
         // How the order reached the bakery. Deliberately outside the container
         // the controller walks: the customer's words cannot know this, only the
@@ -198,6 +202,9 @@ public class PhoneOrderView extends MasterDetailLayout {
         whatTheySaid.setMinRows(1);
         whatTheySaid.setMaxRows(8);
         Translations.bind(whatTheySaid, whatTheySaid::setPlaceholder, "assistant.whatTheySaid.placeholder");
+        // Spoken rather than typed, while the customer talks. The assistant
+        // reads the same text whichever way it arrived.
+        whatTheySaid.setSuffixComponent(Dictation.forField(whatTheySaid));
 
         editor = new OrderLineEditor(catalogue);
         editor.addClassName("phone-order__lines");
@@ -412,6 +419,8 @@ public class PhoneOrderView extends MasterDetailLayout {
     private Div actions() {
         var fill = new Button(new Icon(VaadinIcon.MAGIC), event -> fill());
         fill.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+        // A second click would start a second, paid turn.
+        fill.setDisableOnClick(DisableOnClickMode.UNTIL_RESPONSE);
         Translations.bindText(fill, "assistant.fill");
 
         photo = attachment(VaadinIcon.FILE_PICTURE, "assistant.photo", null);
@@ -420,7 +429,7 @@ public class PhoneOrderView extends MasterDetailLayout {
         // a file on a machine they are not standing at. `capture` is a
         // pass-through to the file input, and a browser with no camera ignores
         // it and opens the chooser, so this is never a dead button.
-        camera = attachment(VaadinIcon.CAMERA, "assistant.photo.camera", "environment");
+        camera = attachment(VaadinIcon.CAMERA, "assistant.photo.camera", UploadCapture.ENVIRONMENT);
 
         stagedPhoto.addClassName("phone-order__staged");
         stagedPhoto.setVisible(false);
@@ -446,7 +455,7 @@ public class PhoneOrderView extends MasterDetailLayout {
      * chooser every time, everywhere; what is attached is said in words beside
      * it instead, which is also the only place it was ever legible.
      */
-    private Upload attachment(VaadinIcon icon, String labelKey, String capture) {
+    private Upload attachment(VaadinIcon icon, String labelKey, UploadCapture capture) {
         var upload = new Upload(UploadHandler.inMemory((metadata, data) -> staged = new AiAttachment(
                 metadata.fileName(), metadata.contentType(), data)));
         upload.setMaxFiles(1);
@@ -457,9 +466,7 @@ public class PhoneOrderView extends MasterDetailLayout {
         upload.setDropAllowed(false);
         upload.addClassName("phone-order__photo");
         if (capture != null) {
-            // No Java setter for it in 25.3, so the property is set by name.
-            // See specs/FEEDBACK-25.3.md.
-            upload.getElement().setProperty("capture", capture);
+            upload.setCapture(capture);
         }
         upload.addAllFinishedListener(event -> {
             upload.clearFileList();
@@ -678,6 +685,16 @@ public class PhoneOrderView extends MasterDetailLayout {
             case MEDIUM -> BadgeVariant.CONTRAST;
             case LOW -> BadgeVariant.ERROR;
         };
+    }
+
+    /** The note the barista keeps for the kitchen, which takes dictation with or without the assistant. */
+    TextArea internalNoteField() {
+        return internalNote;
+    }
+
+    /** The two photograph uploads, for the test that asserts how each one asks for a picture. */
+    java.util.List<Upload> photoUploads() {
+        return java.util.Arrays.asList(photo, camera);
     }
 
     /** The controller, for the tests that assert on what the model may do. */

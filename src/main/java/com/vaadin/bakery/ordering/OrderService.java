@@ -85,6 +85,26 @@ public class OrderService {
                 .orElse(List.of());
     }
 
+    /** An attachment's bytes, as a file the browser can be sent. */
+    public record AttachmentFile(String filename, String contentType, byte[] data) {
+    }
+
+    /**
+     * One attachment of one order's conversation, and nothing else: asked by
+     * reference and id together, an id that belongs to another order's
+     * conversation answers empty. This is what the PDF viewer reads.
+     */
+    @Transactional(readOnly = true)
+    public java.util.Optional<AttachmentFile> attachment(String reference, Long attachmentId) {
+        return orders.findByReference(reference)
+                .flatMap(order -> order.getMessages().stream()
+                        .flatMap(message -> message.getAttachments().stream())
+                        .filter(attachment -> attachment.getId().equals(attachmentId))
+                        .findFirst())
+                .map(attachment -> new AttachmentFile(attachment.getFilename(), attachment.getContentType(),
+                        attachment.getData()));
+    }
+
     /** Posting is what makes the badge move, so it also marks staff messages read. */
     @Transactional
     public OrderMessageLine post(String reference, String authorName, boolean fromStaff, User author, String text,

@@ -98,4 +98,27 @@ class ColumnVisibilityBrowserlessTest extends SpringBrowserlessTest {
                         .filter(Grid.Column::isVisible).count(),
                 "and the table still has a column");
     }
+
+    /**
+     * ADOPT-07. Opened on a column's header, that column comes first. The menu
+     * cannot be opened browserless, so the provider is asked what a client
+     * opening it there would ask, with the context 25.4 gives it.
+     */
+    @Test
+    void theMenuOpenedOnAColumnOffersThatColumnFirst() {
+        navigate(OrderBoardView.class);
+        var menu = find(OrderBoardView.class).single().chooserMenu();
+        var pickup = grid().getColumnByKey("slot");
+
+        var opens = menu.getDynamicContentProvider()
+                .test(new com.vaadin.flow.component.grid.contextmenu.GridContextMenu.DynamicContentContext<>(null, pickup));
+
+        assertTrue(opens, "the header opens the menu");
+        assertEquals("Pickup", toggles().getFirst().getLabel(), "the clicked column is the first item");
+        assertEquals(7, toggles().size(), "and every column is still there");
+        assertFalse(menu.getDynamicContentProvider()
+                .test(new com.vaadin.flow.component.grid.contextmenu.GridContextMenu.DynamicContentContext<>(
+                        test(grid()).getRow(0), pickup)),
+                "and a row does not open it");
+    }
 }

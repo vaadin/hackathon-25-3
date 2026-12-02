@@ -11,9 +11,11 @@ import com.vaadin.flow.component.badge.Badge;
 import com.vaadin.flow.component.badge.BadgeVariant;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
+import com.vaadin.flow.component.shared.DisableOnClickMode;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.bakery.base.ui.RowActions;
 import com.vaadin.bakery.base.security.CurrentUser;
+import com.vaadin.flow.component.download.Download;
 import com.vaadin.flow.component.html.Anchor;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.icon.Icon;
@@ -116,12 +118,17 @@ public class InvoiceListView extends VerticalLayout {
         Translations.bind(statusFilter, statusFilter::setEmptySelectionCaption, "catalogue.category.all");
         statusFilter.addValueChangeListener(event -> status.set(event.getValue()));
 
-        // An anchor over a DownloadHandler, not a button: the bytes have to
-        // reach the browser as a response, and a click handler that builds a
-        // string and shows a notification is what "export" looked like before.
-        var export = Translations.bindText(new Anchor(csvDownload(), ""), "billing.invoice.export");
-        export.getElement().setAttribute("download", true);
+        // A button that downloads, from 25.4: before it, the bytes could only
+        // reach the browser as a response through an anchor, so the export was
+        // a link in a row of buttons. The download starts in the browser's own
+        // click handler, inside the gesture, and the handler still runs on the
+        // server only when the file is requested, so it reads the filter as it
+        // is at that moment.
+        var export = Translations.bindText(new Button(""), "billing.invoice.export");
+        export.setIcon(new Icon(VaadinIcon.DOWNLOAD));
+        export.addThemeVariants(ButtonVariant.TERTIARY);
         export.addClassName("invoice-list__export");
+        Download.onClick(export, csvDownload());
 
         // Administrators only: the letterhead is the bakery's own identity on a
         // document, not something a barista changes between two orders.
@@ -187,6 +194,8 @@ public class InvoiceListView extends VerticalLayout {
                 }
             });
             markPaid.addThemeVariants(ButtonVariant.TERTIARY);
+            // A double click records one payment.
+            markPaid.setDisableOnClick(DisableOnClickMode.UNTIL_RESPONSE);
             named(markPaid, markPaid::setAriaLabel, "billing.invoice.markPaid");
             actions.add(markPaid);
         }

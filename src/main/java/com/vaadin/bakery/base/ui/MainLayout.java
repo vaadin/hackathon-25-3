@@ -278,25 +278,26 @@ public class MainLayout extends AppLayout {
         Translations.bind(administration, administration::setLabel, "nav.group.administration");
         administration.setPrefixComponent(new Icon(VaadinIcon.COG));
 
-        List<MenuEntry> entries = MenuConfiguration.getMenuEntries();
-        for (MenuEntry entry : entries) {
-            var target = groupFor(entry.path(), shop, operations, administration);
-            if (target == shop && STOREFRONT.equals(head(entry.path()))) {
-                shop.setPath(entry.path());
+        // The route tree, from 25.4: a root entry with the entries nested under
+        // it. The storefront is a root whose children, the opening hours and
+        // the about page, say so with `@Menu(parent = StorefrontView.class)`,
+        // so the Shop group is built from the tree and not from a guess. The
+        // other two groups are labels with no view behind them, which `parent`
+        // cannot name, so their roots are still placed by the first segment of
+        // the route. That gap is a row in specs/FEEDBACK-25.4.md.
+        for (MenuEntry root : MenuConfiguration.getMenuEntriesTree()) {
+            if (STOREFRONT.equals(head(root.path()))) {
+                shop.setPath(root.path());
                 // A product page is a route under the storefront, so the parent
                 // stays current while one is open.
                 shop.setMatchNested(true);
-                if (entry.icon() != null) {
-                    shop.setPrefixComponent(new Icon(entry.icon()));
+                if (root.icon() != null) {
+                    shop.setPrefixComponent(new Icon(root.icon()));
                 }
+                root.children().forEach(child -> addFlat(shop, child));
                 continue;
             }
-            var item = new SideNavItem(entry.title(), entry.path());
-            Translations.bind(item, item::setLabel, navigationKey(entry.path()));
-            if (entry.icon() != null) {
-                item.setPrefixComponent(new Icon(entry.icon()));
-            }
-            target.addItem(item);
+            addFlat(groupFor(root.path(), shop, operations, administration), root);
         }
 
         for (SideNavItem group : List.of(shop, operations, administration)) {
@@ -318,6 +319,22 @@ public class MainLayout extends AppLayout {
                 .filter(group -> group.getParent().isPresent())
                 .ifPresent(group -> group.setExpanded(true));
         return nav;
+    }
+
+    /**
+     * An entry and everything nested under it, side by side in one group. The
+     * groups are one level deep on purpose, so a route the tree nests under
+     * another, the counter order under the order board for instance, sits next
+     * to it rather than inside it.
+     */
+    private void addFlat(SideNavItem group, MenuEntry entry) {
+        var item = new SideNavItem(entry.title(), entry.path());
+        Translations.bind(item, item::setLabel, navigationKey(entry.path()));
+        if (entry.icon() != null) {
+            item.setPrefixComponent(new Icon(entry.icon()));
+        }
+        group.addItem(item);
+        entry.children().forEach(child -> addFlat(group, child));
     }
 
     /**

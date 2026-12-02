@@ -164,4 +164,29 @@ class DiagnosticsBrowserlessTest extends SpringBrowserlessTest {
         assertEquals(0, recorder.dataFetchQueries());
         assertEquals(0, recorder.rpcInvocations());
     }
+
+    /**
+     * ADOPT-12. Navigations are counted per route with the outcome the 25.4
+     * router reports, and the page shows them.
+     */
+    @Test
+    void navigationsAreCountedByRouteAndOutcome() {
+        recorder.reset();
+        navigate(OrderBoardView.class);
+        navigate("kitchen", com.vaadin.bakery.ordering.ui.KitchenBoardView.class);
+        navigate(OrderBoardView.class);
+
+        var completed = recorder.navigations().getOrDefault("orders", java.util.Map.of())
+                .getOrDefault("Completed", 0L);
+        org.junit.jupiter.api.Assertions.assertEquals(2L, completed,
+                "two completed navigations to the board: " + recorder.navigations());
+
+        navigate(DiagnosticsView.class);
+        var captions = find(com.vaadin.flow.component.html.Table.class).all().stream()
+                .map(table -> table.getElement().getTextRecursively())
+                .filter(text -> text.contains("Navigations by route"))
+                .toList();
+        assertTrue(!captions.isEmpty() && captions.getFirst().contains("orders"),
+                "the page lists the board's navigations: " + captions);
+    }
 }

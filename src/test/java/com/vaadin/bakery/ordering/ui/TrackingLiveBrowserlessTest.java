@@ -18,7 +18,6 @@ import com.vaadin.flow.router.QueryParameters;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.ActiveProfiles;
 
 /**
@@ -33,9 +32,6 @@ import org.springframework.test.context.ActiveProfiles;
  */
 @SpringBootTest(classes = Application.class)
 @ActiveProfiles("test")
-// A class that writes to a shared signal needs its own context before it runs.
-// See specs/FEEDBACK-25.3.md.
-@DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_CLASS)
 class TrackingLiveBrowserlessTest extends SpringBrowserlessTest {
 
     @Autowired

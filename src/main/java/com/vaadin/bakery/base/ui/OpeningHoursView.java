@@ -25,7 +25,7 @@ import java.util.Locale;
  */
 @Route("hours")
 @PageTitle("Opening hours")
-@Menu(order = 2, title = "Hours", icon = "vaadin:clock")
+@Menu(order = 2, title = "Hours", icon = "vaadin:clock", parent = com.vaadin.bakery.catalogue.ui.StorefrontView.class)
 @AnonymousAllowed
 public class OpeningHoursView extends VerticalLayout {
 

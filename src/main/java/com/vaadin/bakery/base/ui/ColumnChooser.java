@@ -90,12 +90,32 @@ public final class ColumnChooser {
      */
     public static <T> GridContextMenu<T> onHeaderOf(Grid<T> grid, List<Entry<T>> entries) {
         var menu = grid.addContextMenu();
-        // Rows have their own actions; this menu is about the table's shape.
-        menu.setDynamicContentProvider(context -> context.item() == null);
+        menu.setDynamicContentProvider(context -> {
+            // Rows have their own actions; this menu is about the table's shape.
+            if (context.item() != null) {
+                return false;
+            }
+            // Opened on a column's header, that column comes first: it is the
+            // one somebody right clicking a header most likely means to hide.
+            // The provider knows the column from 25.4 on, so the menu is built
+            // again on every open, which also reads each column's state fresh.
+            menu.removeAll();
+            for (Entry<T> entry : clickedFirst(entries, context.column())) {
+                menu.addItem(toggleFor(entries, entry));
+            }
+            return true;
+        });
         for (Entry<T> entry : entries) {
             menu.addItem(toggleFor(entries, entry));
         }
         return menu;
+    }
+
+    static <T> List<Entry<T>> clickedFirst(List<Entry<T>> entries, Grid.Column<T> clicked) {
+        var ordered = new java.util.ArrayList<Entry<T>>();
+        entries.stream().filter(entry -> entry.column() == clicked).forEach(ordered::add);
+        entries.stream().filter(entry -> entry.column() != clicked).forEach(ordered::add);
+        return ordered;
     }
 
     private static <T> Checkbox toggleFor(List<Entry<T>> entries, Entry<T> entry) {
