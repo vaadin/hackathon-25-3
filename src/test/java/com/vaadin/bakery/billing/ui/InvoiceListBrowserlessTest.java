@@ -90,4 +90,45 @@ class InvoiceListBrowserlessTest extends SpringBrowserlessTest {
         assertTrue(find(H1.class).single().getText().contains("cannot find"),
                 "the number alone is not enough to read somebody's invoice");
     }
+
+    @Autowired
+    private com.vaadin.bakery.billing.InvoiceService invoiceService;
+
+    /** ADOPT-17. An invoice opens in the PDF viewer, from its row. */
+    @Test
+    void anInvoiceOpensInThePdfViewer() {
+        var view = navigate(InvoiceListView.class);
+        var invoice = invoices.findAll().getFirst();
+
+        view.openPdf(invoice);
+
+        var dialog = view.pdfDialog();
+        assertTrue(dialog != null && dialog.isOpened(), "a dialog opened");
+        var viewer = (com.vaadin.flow.component.pdfviewer.PdfViewer) dialog.getChildren()
+                .filter(com.vaadin.flow.component.pdfviewer.PdfViewer.class::isInstance).findFirst().orElseThrow();
+        assertEquals(invoice.getNumber() + ".pdf", viewer.getFileName());
+    }
+
+    /** ADOPT-18. The PDF is a real PDF that says what the invoice says, in the reader's language. */
+    @Test
+    void thePdfCarriesTheInvoice() throws Exception {
+        var invoice = invoices.findAll().getFirst();
+        var document = invoiceService.document(invoice.getNumber(), invoice.getOrder().getTrackingToken())
+                .orElseThrow();
+        var spanish = new java.util.Locale("es");
+
+        var bytes = com.vaadin.bakery.billing.InvoicePdf.render(document, "# Panadería Ejemplo\nCalle Mayor 1",
+                spanish, (key, arguments) -> UI.getCurrent().getTranslation(spanish, key, arguments));
+
+        assertEquals("%PDF-", new String(bytes, 0, 5, java.nio.charset.StandardCharsets.ISO_8859_1));
+        var reader = new org.openpdf.text.pdf.PdfReader(bytes);
+        var text = new org.openpdf.text.pdf.parser.PdfTextExtractor(reader).getTextFromPage(1);
+        assertTrue(text.contains(invoice.getNumber()), "the number is on it: " + text);
+        assertTrue(text.contains("Panadería Ejemplo"), "the letterhead, accents included: " + text);
+        // Money is formatted with no-break spaces, which come back from the
+        // text layer as ordinary ones, so the comparison ignores spacing.
+        var spaces = "[\\s\\u00a0\\u202f]";
+        assertTrue(text.replaceAll(spaces, "").contains(document.gross().format(spanish).replaceAll(spaces, "")),
+                "and the total: " + text);
+    }
 }

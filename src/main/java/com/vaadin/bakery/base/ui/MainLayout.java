@@ -85,14 +85,25 @@ public class MainLayout extends AppLayout {
         // what makes it depend on both.
         whenAttached(ui -> Signal.effect(this, () -> {
             ui.localeSignal().get();
-            var title = titleFor(ui);
+            // Read here, unconditionally. An effect depends on the signals it
+            // read on its last run, and titleFor reads the router state only
+            // in its fallback: after a route that has a key of its own the
+            // effect stopped depending on navigation, and the header kept the
+            // last title it had while the tab moved on.
+            var state = ui.routerStateSignal().get();
+            var title = titleFor(ui, state);
             viewTitle.setText(title);
             // And the browser tab. The router sets it once from `@PageTitle`,
             // which is a literal, so nothing moves it when the language
             // changes: the tab keeps saying "Opening hours" over a page that
             // now says "Horario". Setting it here is what makes the two agree.
+            //
+            // Deferred to just before the response, because the router writes
+            // the `@PageTitle` literal during the same round trip, after this
+            // effect has run: set straight away, ours was overwritten and the
+            // tab stayed English over a Spanish page on every navigation.
             if (!title.isBlank()) {
-                ui.getPage().setTitle(title);
+                ui.beforeClientResponse(this, context -> ui.getPage().setTitle(title));
             }
         }));
     }
@@ -107,7 +118,7 @@ public class MainLayout extends AppLayout {
      * uses for that route, and falls back to the header when a route has no key
      * of its own, such as a panel opened over the board.
      */
-    private String titleFor(UI ui) {
+    private String titleFor(UI ui, com.vaadin.flow.router.RouterState state) {
         var location = ui.getInternals().getActiveViewLocation();
         var key = location == null ? null : navigationKey(location.getPath());
         if (key != null) {
@@ -116,7 +127,7 @@ public class MainLayout extends AppLayout {
                 return translated;
             }
         }
-        return ui.routerStateSignal().get().currentView()
+        return state.currentView()
                 .filter(view -> view instanceof Component)
                 .flatMap(view -> MenuConfiguration.getPageHeader((Component) view))
                 .orElse("");

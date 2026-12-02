@@ -153,7 +153,7 @@ public class DiagnosticsView extends VerticalLayout {
             navigations.addRowWithHeader(route, cells.toArray(String[]::new));
         });
         var navigationPanel = new Div(navigations);
-        navigationPanel.addClassNames("panel", "diagnostics__panel");
+        navigationPanel.addClassNames("panel", "diagnostics__panel", "diagnostics__panel--wide");
         panels.add(navigationPanel);
 
         panels.add(panel(getTranslation(locale, "diagnostics.data"),
@@ -172,7 +172,7 @@ public class DiagnosticsView extends VerticalLayout {
                 .forEach(entry -> byCaller.addRowWithHeader(shorten(entry.getKey()),
                         String.valueOf(entry.getValue())));
         var callerPanel = new Div(byCaller);
-        callerPanel.addClassNames("panel", "diagnostics__panel");
+        callerPanel.addClassNames("panel", "diagnostics__panel", "diagnostics__panel--wide");
         panels.add(callerPanel);
 
         panels.add(kitPanel(locale));

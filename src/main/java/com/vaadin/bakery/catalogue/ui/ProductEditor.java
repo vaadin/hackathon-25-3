@@ -20,6 +20,8 @@ import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Image;
 import com.vaadin.bakery.base.SafeHtml;
 import com.vaadin.flow.component.markdown.Markdown;
+import com.vaadin.flow.component.icon.VaadinIcon;
+import com.vaadin.flow.component.icon.Icon;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.textfield.IntegerField;
 import com.vaadin.flow.component.textfield.TextArea;
@@ -159,7 +161,12 @@ public class ProductEditor extends Dialog {
         // The words and what they will look like, side by side and across the
         // whole editor. A preview under a picture in a two fifths column was
         // narrower than the text it was previewing.
-        var describe = new Div(markdown, preview);
+        // The preview is labelled the way the field beside it is, so the two
+        // halves read as what they are: what is typed, and what it shows.
+        var previewBox = new Labelled(preview);
+        Translations.bind(previewBox, previewBox::setLabel, "admin.product.preview");
+        previewBox.addClassName("product-editor__preview-box");
+        var describe = new Div(markdown, previewBox);
         describe.addClassName("product-editor__description");
 
         var content = new Div(editorSide, previewSide, describe);
@@ -177,6 +184,28 @@ public class ProductEditor extends Dialog {
     }
 
     /** Drop zone, button and file list, all driven by one upload manager. */
+    /**
+     * A field label over something that is not a field: the preview, and the
+     * photograph a photo is dropped on. The same label part as the inputs
+     * beside them, with the same type and spacing in either theme, which a
+     * label of our own could only imitate.
+     */
+    private static final class Labelled extends com.vaadin.flow.component.customfield.CustomField<String> {
+
+        Labelled(com.vaadin.flow.component.Component content) {
+            add(content);
+        }
+
+        @Override
+        protected String generateModelValue() {
+            return null;
+        }
+
+        @Override
+        protected void setPresentationValue(String value) {
+        }
+    }
+
     /** Test seam: the field a description is typed into. */
     com.vaadin.flow.component.textfield.TextArea descriptionField() {
         return descriptionArea;
@@ -203,19 +232,39 @@ public class ProductEditor extends Dialog {
         manager.setMaxFileSize(2L * 1024 * 1024);
         manager.setAcceptedMimeTypes("image/png", "image/jpeg", "image/webp");
 
-        var button = Translations.bindText(new UploadButton("", manager), "admin.product.image.choose");
+        // A pencil over the corner of the photograph rather than a button in
+        // words under it: the photograph is the control. The words stay, as
+        // the accessible name and the tooltip.
+        var button = new UploadButton(manager);
+        button.setIcon(new Icon(VaadinIcon.PENCIL));
+        button.addThemeVariants(ButtonVariant.PRIMARY);
+        button.addClassName("product-editor__image-choose");
+        Translations.bind(button, text -> {
+            button.setAriaLabel(text);
+            button.setTooltipText(text);
+        }, "admin.product.image.choose");
         var fileList = new UploadFileList(manager);
-        var hint = Translations.bindText(new com.vaadin.flow.component.html.Span(),
-                "admin.product.image.hint");
-        var dropContent = new Div(hint, button, fileList);
-        var dropZone = new UploadDropZone(dropContent, manager);
+        fileList.addClassName("product-editor__image-progress");
+
+        // The whole photograph is where a photo is dropped, so there is no
+        // separate box to aim at: the drop zone wraps the picture, and the
+        // component draws its own overlay while something is dragged over it.
+        var frame = new Div(image, button, fileList);
+        frame.addClassName("product-editor__image-frame");
+        var dropZone = new UploadDropZone(frame, manager);
         dropZone.addClassName("product-editor__dropzone");
 
         // The same photo, pasted. Somebody with a phone photo in the clipboard
         // should not have to save it to disk first.
         com.vaadin.flow.component.clipboard.Clipboard.onFilePaste(dropZone, handler);
 
-        var area = new Div(image, dropZone);
+        // What to do with the photograph, said where the inputs say what they
+        // are for: as a label above it.
+        var labelled = new Labelled(dropZone);
+        Translations.bind(labelled, labelled::setLabel, "admin.product.image.hint");
+        labelled.addClassName("product-editor__image-field");
+
+        var area = new Div(labelled);
         area.addClassName("product-editor__image-area");
         return area;
     }

@@ -63,7 +63,7 @@ public class ProductAdminView extends VerticalLayout {
         // the order board opens an order. Words in that column cost the product
         // name the room it needs and repeat themselves on every line.
         grid.addComponentColumn(this::rowActions)
-                .setKey("actions").setHeader("").setWidth("5.5rem").setFlexGrow(0).setFrozen(true)
+                .setKey("actions").setHeader("").setAutoWidth(true).setFlexGrow(0).setFrozen(true)
                 .setTextAlign(com.vaadin.flow.component.grid.ColumnTextAlign.CENTER);
 
         // The grid owns the header bindings: a column is not in the component

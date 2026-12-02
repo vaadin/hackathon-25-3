@@ -116,7 +116,7 @@ public class InvoicePrintView extends VerticalLayout implements BeforeEnterObser
         invoice.lines().forEach(line -> lines.addRowWithHeader(line.description(),
                 String.valueOf(line.quantity()),
                 line.unitPrice().format(getLocale()),
-                line.vatRatePercent() + " percent",
+                getTranslation("billing.print.percent", line.vatRatePercent()),
                 line.net().format(getLocale())));
 
         // VAT summarised per rate, which is what an accountant actually reads.
@@ -132,7 +132,7 @@ public class InvoicePrintView extends VerticalLayout implements BeforeEnterObser
         vatSummary.setCaptionText(getTranslation("billing.print.vatSummary"));
         vatSummary.addHeaderRow(getTranslation("billing.print.rate"), getTranslation("billing.print.net"),
                 getTranslation("billing.print.vat"));
-        perRate.forEach((rate, amounts) -> vatSummary.addRowWithHeader(rate + " percent",
+        perRate.forEach((rate, amounts) -> vatSummary.addRowWithHeader(getTranslation("billing.print.percent", rate),
                 Money.ofCents(amounts[0]).format(getLocale()),
                 Money.ofCents(amounts[1]).format(getLocale())));
 

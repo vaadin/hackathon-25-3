@@ -62,7 +62,9 @@ That leaves `copilotExperimentalFeatures` as the only flag the application sets,
 
 Our own class names follow the platform's spelling only where they wrap a platform type by name: `LLMProviderFactory` becomes `LlmProviderFactory`, and `SpringAIAssistantConfiguration` becomes `SpringAiAssistantConfiguration`. Names that are ours alone stay as they are.
 
-Two changes the upgrade guide does not mention broke the build. `AiController.onRequest()` takes a `RequestListener.RequestEvent` now, so `Controllers` passes it on. And `FormAiController.restoreFieldSource` is gone with nothing in its place, so the code that marked the order lines and the pickup slot as the assistant's work, and the two tests that described it, are deleted; both are rows in `FEEDBACK-25.4.md`.
+One change did not break the build and mattered more: since 25.3.0-beta3, which this application skipped, the form controller walks into composites, so it offered the model the order line and pickup fields that only our tools, with their checks, had written. They are ignored now; see `FEEDBACK-25.4.md`.
+
+Two changes the upgrade guide does not mention broke the build. `AiController.onRequest()` takes a `RequestListener.RequestEvent` now, so `Controllers` passes it on. And `FormAiController.restoreFieldSource` is gone with nothing in its place, removed before 25.3 went final after our own report, so this application only met it by jumping from 25.3.0-beta1, so the code that marked the order lines and the pickup slot as the assistant's work, and the two tests that described it, are deleted; both are rows in `FEEDBACK-25.4.md`.
 
 `AiOrchestrator.Builder#withTools(Object...)` and `LlmProvider.LlmRequest#tools()` are deprecated in 25.4. If the orchestrator wiring uses them, the replacement is named in the epic, or the deprecation is a row in `FEEDBACK-25.4.md` when there is none.
 
@@ -162,7 +164,7 @@ Every open workaround is retested on rc1. A workaround that 25.4 makes unnecessa
 ### AC1: The build is on 25.4.0-rc1
 - [x] `vaadin.version` is 25.4.0-rc1 and the Spring Boot parent is 4.2.0
 - [x] `flow-maven-plugin` is gone and `mvn vaadin:install-dev-cli` installs the dev loop
-- [ ] `./mvnw verify` is green on the default profile with no licence, no OpenAI key and no network. Green with no OpenAI key; the run had a licence and network on this machine, so the other two are not proven
+- [x] `./mvnw verify` is green on the default profile with no licence, no OpenAI key and no network. Run with an empty `user.home` for the tests, so no key file was found, no `OPENAI_API_KEY`, and Maven offline: 387 tests, 8 skipped by design because they need the commercial controller
 - [x] `./mvnw verify -Pit` is green
 - [x] The `observability`, `postgres` and `production` profiles build
 

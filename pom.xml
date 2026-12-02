@@ -101,11 +101,19 @@
             <groupId>com.vaadin</groupId>
             <artifactId>vaadin-dashboard-flow</artifactId>
         </dependency>
-        <!-- PDF attachments open in place. Commercial, and a preview in 25.4
+        <!-- Invoices open in the PDF viewer. Commercial, and a preview in 25.4
              behind the pdfViewerComponent flag; see CHANGELOG-RISK.md. -->
         <dependency>
             <groupId>com.vaadin</groupId>
             <artifactId>vaadin-pdf-viewer-flow</artifactId>
+        </dependency>
+        <!-- Writes the invoice PDF the viewer shows. One jar, no required
+             dependencies, pure Java: nothing is run outside the JVM. The 3.0
+             line, because 4.0 is compiled for Java 25 and this is Java 21. -->
+        <dependency>
+            <groupId>com.github.librepdf</groupId>
+            <artifactId>openpdf</artifactId>
+            <version>3.0.7</version>
         </dependency>
         <!-- The orchestrator, the provider interface and the policy hooks are
              free. Only the form, grid and chart controllers are not, and they

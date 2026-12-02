@@ -48,4 +48,29 @@ class PageTitleLocaleBrowserlessTest extends SpringBrowserlessTest {
         assertNotEquals(tabInEnglish, tabTitle(),
                 "the browser tab changed too, it was " + tabInEnglish);
     }
+
+    /**
+     * Navigation, not a language switch. The effect behind the shell title
+     * read the router state only on a route without a key of its own, so after
+     * one with a key it stopped depending on navigation and the navbar kept the
+     * last title while the page moved on. And the router writes the
+     * `@PageTitle` literal after that effect has run, so the tab stayed English
+     * in Spanish unless ours is written last.
+     */
+    @Test
+    void bothTitlesFollowEveryNavigationInTheReadersLanguage() {
+        UI.getCurrent().setLocale(Locale.of("es"));
+
+        navigate(OpeningHoursView.class);
+        assertEquals("Horario", shellTitle());
+        assertEquals("Horario", tabTitle());
+
+        navigate(com.vaadin.bakery.catalogue.ui.StorefrontView.class);
+        assertEquals("Tienda", shellTitle(), "the navbar moved on");
+        assertEquals("Tienda", tabTitle(), "and the tab, in Spanish rather than the English @PageTitle");
+
+        navigate(OpeningHoursView.class);
+        assertEquals("Horario", shellTitle());
+        assertEquals("Horario", tabTitle());
+    }
 }

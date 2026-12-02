@@ -45,11 +45,29 @@
 
 .product-editor__dropzone {
   display: block;
-  margin-block-start: var(--vaadin-gap-s, .5rem);
-  padding: var(--vaadin-gap-m, 1rem);
-  border: 1px dashed var(--vaadin-border-color-secondary, rgba(0, 0, 0, .1));
   border-radius: var(--vaadin-radius-m, 8px);
-  text-align: center;
+}
+
+.product-editor__image-frame {
+  position: relative;
+}
+
+/* The pencil sits on the photograph's lower right corner. */
+.product-editor__image-choose {
+  position: absolute;
+  inset-inline-end: var(--vaadin-gap-s, .5rem);
+  inset-block-end: var(--vaadin-gap-s, .5rem);
+}
+
+/* Progress, if any, across the bottom of the photograph. */
+.product-editor__image-progress {
+  position: absolute;
+  inset-inline: var(--vaadin-gap-s, .5rem) 3.5rem;
+  inset-block-end: var(--vaadin-gap-s, .5rem);
+}
+
+.product-editor__image-field {
+  width: 100%;
 }
 
 .product-editor__preview {
@@ -63,11 +81,29 @@
 
 /* The preview sits beside the field now, so it starts level with it rather
    than under a picture. */
+/* The field and its preview are the same box, side by side: the same height,
+   scrolling inside, so neither grows past the other as the text gets longer. */
+.product-editor__description vaadin-text-area::part(input-field) {
+  box-sizing: border-box;
+  height: 14rem;
+  min-height: 14rem;
+  max-height: 14rem;
+}
+
 .product-editor__description .product-editor__preview {
   margin-block-start: 0;
-  /* The label above the field is what the preview has to clear to line up. */
-  margin-block-start: 1.6rem;
+  box-sizing: border-box;
+  height: 14rem;
   max-height: none;
+  overflow: auto;
+  background: var(--bakery-sepia);
+  border: 1px solid var(--bakery-sepia-edge);
+}
+
+/* The custom field that labels the preview takes the column's full width. */
+.product-editor__preview-box {
+  width: 100%;
+  min-width: 0;
 }
 
 @media (max-width: 900px) {

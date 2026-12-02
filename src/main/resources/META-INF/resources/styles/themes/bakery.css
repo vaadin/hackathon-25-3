@@ -21,6 +21,9 @@ html:root {
   --bakery-surface: light-dark(#ffffff, #1e1913);
   --bakery-surface-sunken: light-dark(#f4ede4, #1c1611);
   --bakery-ink: light-dark(#2a2119, #f3ece4);
+  /* Old paper: a rendered preview, set apart from the field it renders. */
+  --bakery-sepia: light-dark(#f6eedd, #262017);
+  --bakery-sepia-edge: light-dark(#e2d3b4, #3d3326);
 
   /*
    * The shared token layer both themes read from.

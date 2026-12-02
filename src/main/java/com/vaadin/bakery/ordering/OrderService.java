@@ -90,19 +90,27 @@ public class OrderService {
     }
 
     /**
-     * One attachment of one order's conversation, and nothing else: asked by
-     * reference and id together, an id that belongs to another order's
-     * conversation answers empty. This is what the PDF viewer reads.
+     * One attachment of one order's conversation, for whoever may read it:
+     * staff, or the customer holding that order's tracking token. Anything
+     * else answers empty, an attachment of another order included, so a
+     * caller cannot tell a refusal from a file that does not exist.
      */
     @Transactional(readOnly = true)
-    public java.util.Optional<AttachmentFile> attachment(String reference, Long attachmentId) {
+    public Optional<AttachmentFile> attachment(String reference, Long attachmentId, String token, boolean staff) {
         return orders.findByReference(reference)
+                .filter(order -> staff || (token != null && order.getTrackingToken().equals(token)))
                 .flatMap(order -> order.getMessages().stream()
                         .flatMap(message -> message.getAttachments().stream())
                         .filter(attachment -> attachment.getId().equals(attachmentId))
                         .findFirst())
                 .map(attachment -> new AttachmentFile(attachment.getFilename(), attachment.getContentType(),
                         attachment.getData()));
+    }
+
+    /** The token that opens an order's tracking page, for the links on that page. */
+    @Transactional(readOnly = true)
+    public Optional<String> trackingToken(String reference) {
+        return orders.findByReference(reference).map(Order::getTrackingToken);
     }
 
     /** Posting is what makes the badge move, so it also marks staff messages read. */

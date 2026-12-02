@@ -727,6 +727,12 @@ vaadin-grid-cell-content:has(.order-board__edit) {
   gap: var(--vaadin-gap-s, .5rem);
 }
 
+/* The photograph buttons, then the button that sends both, one row under the
+   other. */
+.phone-order__actions + .phone-order__actions {
+  margin-block-start: var(--vaadin-gap-s, .5rem);
+}
+
 .phone-order__photo {
   padding: 0;
 }

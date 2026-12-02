@@ -11,6 +11,7 @@ import com.vaadin.bakery.ordering.OrderService;
 import com.vaadin.bakery.base.i18n.Translations;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
+import com.vaadin.flow.component.shared.DisableOnClickMode;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.Paragraph;
@@ -75,14 +76,21 @@ public class CheckoutReviewView extends VerticalLayout {
         var place = Translations.bindText(new Button("", event ->
                 place(state, cart, orders, problems)), "checkout.place");
         place.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
-        // Not disabled on click, although a double click is exactly what that is
-        // for: 25.4 refuses disable on click on a button whose enabled state is
-        // bound to a signal, and this one is, to the two steps and the basket.
-        // The row is in specs/FEEDBACK-25.4.md.
-        // One computed signal over the two step validities and the basket.
-        place.bindEnabled(Signal.computed(() -> state.contactValid().get()
+        // A double click places one order: disabled on click, and enabled again
+        // by the platform once the server has answered.
+        place.setDisableOnClick(DisableOnClickMode.UNTIL_RESPONSE);
+        // TEMPORARY. The enabled state follows one computed signal over the two
+        // step validities and the basket, and it should be bindEnabled. Button
+        // refuses bindEnabled beside disable on click, even in UNTIL_RESPONSE,
+        // where nothing would have to be written back to the signal:
+        // https://github.com/vaadin/flow-components/issues/10752. Until that is
+        // lifted, an effect sets it, which is the workaround the issue gives.
+        // Back to bindEnabled when it is fixed; the row is in
+        // specs/FEEDBACK-25.4.md.
+        var ready = Signal.computed(() -> state.contactValid().get()
                 && state.slotValid().get()
-                && cart.itemCount().get() > 0));
+                && cart.itemCount().get() > 0);
+        Signal.effect(place, () -> place.setEnabled(ready.get()));
 
         var back = Translations.bindText(new Button("",
                 event -> getUI().ifPresent(ui -> ui.navigate("checkout/slot"))), "checkout.back");

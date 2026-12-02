@@ -249,4 +249,31 @@ class FormFillingGuardrailsBrowserlessTest extends SpringBrowserlessTest {
         }
         throw new AssertionError("The customer field is not in the form state: " + state);
     }
+
+    /**
+     * The order lines and the pickup slot belong to our tools, which check the
+     * product and the slot. From 25.4 the controller walks into composites, and
+     * it offered these fields to the model to write directly until they were
+     * ignored. Asserted on the form state the model is shown, before and after
+     * a tool adds a line.
+     */
+    @Test
+    void theLinesAndTheSlotAreLeftToTheTools() throws Exception {
+        var view = open();
+
+        var before = JSON.readTree(formState(view));
+        tool(view, "add_order_line").execute(JSON.createObjectNode().put("product", "Focaccia").put("quantity", 2));
+        var after = JSON.readTree(formState(view));
+
+        for (var state : java.util.List.of(before, after)) {
+            var labels = new java.util.ArrayList<String>();
+            for (var field : state.path("fields")) {
+                labels.add(field.path("description").asString(""));
+            }
+            assertEquals(5, state.path("fields").size(),
+                    "only the five customer fields are offered: " + labels);
+            assertTrue(labels.stream().noneMatch(label -> label.startsWith("Pick")),
+                    "and none of the pickup fields: " + labels);
+        }
+    }
 }

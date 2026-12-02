@@ -78,12 +78,10 @@ class SmokeIT extends BrowserIT {
     }
 
     /**
-     * FND-03 belongs here rather than in the browserless tier. The drawer is
-     * built from `MenuConfiguration.getMenuEntries`, which filters by the
-     * current user, and it is built on the thread that holds the session lock:
-     * a browserless test that sets the security context from the test thread
-     * sees only the public entries however it signs in. In a browser there is
-     * one authentication and the menu is the one a person sees.
+     * FND-03, the menu as each role sees it after a real sign in. The
+     * browserless tier checks the same groups in NavigationTreeBrowserlessTest;
+     * it once could not, and the reason was ours: the layout built by the first
+     * navigation, anonymously, was reused. See specs/issues/README.md.
      */
     private java.util.List<String> navigation() {
         return (java.util.List<String>) script(

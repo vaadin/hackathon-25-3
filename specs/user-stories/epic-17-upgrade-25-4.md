@@ -12,7 +12,7 @@
 - [x] `vaadin.version` 25.4.0-rc1, Spring Boot parent 4.2.0
 - [x] Remove `flow-maven-plugin`, install the dev loop with `mvn vaadin:install-dev-cli`
 - [x] Build the `observability`, `postgres` and `production` profiles once each
-- [ ] `./mvnw verify` green on the default profile, offline, with no licence and no OpenAI key
+- [x] `./mvnw verify` green on the default profile, offline, with no licence and no OpenAI key
 
 **25.4 APIs:** none. Platform versions only.
 **Verified by:** `StartupReportTest`, `SpecConsistencyTest`

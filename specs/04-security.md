@@ -73,6 +73,7 @@ This is a rule about what a role may do, not about which screen it is on, so it 
 - A wrong or missing token renders the same not found page as a wrong reference. No oracle.
 - The page shows state, items, slot and messages. It never shows the internal note, the customer's other orders, or staff names beyond a first name.
 - Rate limited per IP at the filter level to make enumeration pointless.
+- Attachments in the conversation follow the same rule. They are served at `/attachments/{reference}/{id}`: to staff who are signed in, or with the order's tracking token as `t`. Anything else is a 404, whether the file exists or not. The path was `/attachments/{id}` with no rule, and attachment ids are consecutive, so any attachment of any order could be fetched by counting; closed in epic 18 and covered by `AttachmentAccessTest`. The response is cacheable only privately.
 
 ## Input handling
 

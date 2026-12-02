@@ -42,8 +42,23 @@ class NavigationTreeBrowserlessTest extends SpringBrowserlessTest {
         assertEquals(Map.of("shop", List.of("hours", "about")), groups());
     }
 
-    // The staff groups are not asserted here: on 25.4.0-rc1 the layout a
-    // browserless test builds still sees the anonymous user whoever the test
-    // signed in as, the 25.3 row in specs/FEEDBACK-25.3.md, so a baker's
-    // Operations group is asserted in SmokeIT instead.
+    /**
+     * ADOPT-02, in the fast tier. Signed in from the test body, the layout the
+     * first navigation built is still the anonymous one, and navigating inside
+     * it reuses that instance, so a route outside the layout comes first: then
+     * the layout is built again, for the baker. This used to be recorded as a
+     * browserless bug, and it was ours; see specs/issues/README.md.
+     */
+    @Test
+    void aBakerSeesTheOperationsEntriesSideBySide() {
+        TestLogin.asBaker();
+        navigate(LoginView.class);
+        navigate(StorefrontView.class);
+
+        var groups = groups();
+        assertEquals(List.of("hours", "about"), groups.get("shop"));
+        assertEquals(List.of("orders", "kitchen"), groups.values().stream()
+                .filter(paths -> paths.contains("orders")).findFirst().orElseThrow(),
+                "the board and the kitchen side by side, as before: " + groups);
+    }
 }

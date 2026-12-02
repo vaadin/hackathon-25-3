@@ -33,6 +33,7 @@ class ConversationBrowserlessTest {
     @Autowired
     private UserRepository users;
 
+
     private String openOrder() {
         return repository.findAll().stream()
                 .filter(order -> order.getState().isOpen())

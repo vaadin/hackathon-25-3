@@ -424,12 +424,19 @@ public class PhoneOrderView extends MasterDetailLayout {
         Translations.bindText(fill, "assistant.fill");
 
         photo = attachment(VaadinIcon.FILE_PICTURE, "assistant.photo", null);
-        // The camera, which is the whole point at a counter: the barista takes
-        // the picture of the scribbled note there and then rather than finding
-        // a file on a machine they are not standing at. `capture` is a
-        // pass-through to the file input, and a browser with no camera ignores
-        // it and opens the chooser, so this is never a dead button.
+        // The camera, straight to it: on a phone or a tablet at the counter the
+        // barista takes the picture of the scribbled note there and then. A
+        // desktop browser ignores `capture` and opens the same file chooser as
+        // the button beside it, so there the two were one button twice; the
+        // camera is shown only on a touch device, where it saves the step of
+        // the system's own menu.
         camera = attachment(VaadinIcon.CAMERA, "assistant.photo.camera", UploadCapture.ENVIRONMENT);
+        camera.setVisible(false);
+        camera.whenAttached(ui -> {
+            ui.getPage().retrieveExtendedClientDetails(details -> camera.setVisible(details.isTouchDevice()));
+            return () -> {
+            };
+        });
 
         stagedPhoto.addClassName("phone-order__staged");
         stagedPhoto.setVisible(false);
@@ -437,9 +444,13 @@ public class PhoneOrderView extends MasterDetailLayout {
         filled.addClassName("phone-order__filled");
         filled.setVisible(false);
 
-        var row = new Div(fill, photo, camera);
-        row.addClassName("phone-order__actions");
-        return row;
+        // What the assistant reads first, the words above and the photograph
+        // here, and the button that hands both to it under them.
+        var attach = new Div(photo, camera);
+        attach.addClassName("phone-order__actions");
+        var send = new Div(fill);
+        send.addClassName("phone-order__actions");
+        return new Div(attach, send);
     }
 
     /**
@@ -590,6 +601,22 @@ public class PhoneOrderView extends MasterDetailLayout {
         // AC2, first rule. A staff only note is not a field the model gets to
         // have an opinion about, and a customer's words must never land in it.
         built.ignoreField(internalNote);
+
+        // The order lines and the pickup slot are written by tools of ours,
+        // which check what the form cannot: that the product is sold, that the
+        // day is open and the slot has room, and they refuse with a reason the
+        // model corrects itself from. Up to 25.3.0-beta2 the controller did not
+        // walk into a composite, so it never saw these fields. Since beta3 it does,
+        // and without this it offered them to the model to write directly,
+        // past every one of those checks. Line fields come and go with the
+        // lines, so each one is ignored as it is created. The price is the
+        // marker: an ignored field is not marked when our tool writes it, and
+        // nothing keeps a field from fill_form while still marking it.
+        // https://github.com/vaadin/flow-components/issues/10916
+        built.ignoreField(picker.locationSelect());
+        built.ignoreField(picker.datePicker());
+        built.ignoreField(picker.timeSelect());
+        editor.forEachLineFieldFromNowOn(built::ignoreField);
 
         // AC2, second rule. The field offers the people the bakery already
         // knows and accepts nothing else, so "search but do not create" is a

@@ -50,6 +50,10 @@ public final class Dictation {
                 .engine(RecognitionEngine.PREFER_ON_DEVICE)
                 .build());
         button.setTriggerMode(TriggerMode.TOGGLE);
+        // Continuous: without it the browser ends recognition at the first
+        // pause, which on a phone call is after a few words. The barista ends
+        // it, with the same button.
+        button.setContinuous(true);
         // The barista often types the name and speaks the items, so what is
         // heard is added rather than written over what was typed.
         button.setAppend(true);

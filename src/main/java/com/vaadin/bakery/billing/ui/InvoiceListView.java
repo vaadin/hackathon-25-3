@@ -1,5 +1,9 @@
 package com.vaadin.bakery.billing.ui;
 
+import com.vaadin.bakery.billing.InvoicePdf;
+import com.vaadin.flow.component.dialog.Dialog;
+import com.vaadin.flow.component.pdfviewer.PdfViewer;
+import com.vaadin.flow.component.pdfviewer.PdfViewerI18n;
 import com.vaadin.bakery.base.error.DomainException;
 import com.vaadin.bakery.billing.Invoice;
 import com.vaadin.bakery.billing.InvoiceRepository;
@@ -50,6 +54,8 @@ import java.util.Locale;
 @Menu(order = 26, title = "Invoices", icon = "vaadin:invoice")
 @RolesAllowed({ Role.ADMIN_NAME, Role.BARISTA_NAME })
 public class InvoiceListView extends VerticalLayout {
+
+    private Dialog pdfDialog;
 
     private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger(InvoiceListView.class);
 
@@ -183,7 +189,13 @@ public class InvoiceListView extends VerticalLayout {
         print.addClassName("invoice-list__icon");
         named(print, print::setAriaLabel, "billing.invoice.print");
 
-        var actions = RowActions.of(print);
+        // The invoice as a PDF, in the 25.4 viewer, without leaving the list.
+        var view = new Button(new Icon(VaadinIcon.FILE_TEXT_O), event -> openPdf(invoice));
+        view.addThemeVariants(ButtonVariant.TERTIARY);
+        view.addClassName("invoice-list__icon");
+        named(view, view::setAriaLabel, "billing.invoice.view");
+
+        var actions = RowActions.of(view, print);
         if (invoice.getStatus() == InvoiceStatus.ISSUED) {
             var markPaid = new Button(new Icon(VaadinIcon.CHECK), event -> {
                 try {
@@ -200,6 +212,55 @@ public class InvoiceListView extends VerticalLayout {
             actions.add(markPaid);
         }
         return actions;
+    }
+
+    /**
+     * The PDF is written when the dialog opens, on the UI thread, from the
+     * same document the printable page reads, and served from those bytes: the
+     * download handler runs without the session lock, and has nothing left to
+     * ask the session for.
+     */
+    void openPdf(Invoice invoice) {
+        var locale = getLocale();
+        var document = invoiceService.document(invoice.getNumber(), invoice.getOrder().getTrackingToken());
+        if (document.isEmpty()) {
+            return;
+        }
+        var bytes = InvoicePdf.render(document.get(), invoiceService.bakeryHeader(), locale,
+                (key, arguments) -> getTranslation(locale, key, arguments));
+        var fileName = invoice.getNumber() + ".pdf";
+        var viewer = new PdfViewer(DownloadHandler.fromInputStream(event -> new DownloadResponse(
+                new ByteArrayInputStream(bytes), fileName, "application/pdf", bytes.length)));
+        viewer.setFileName(fileName);
+        // The dialog names the invoice, so the viewer's own header would say it
+        // twice; without it the toolbar stays open.
+        viewer.setHeaderVisible(false);
+        viewer.setSizeFull();
+        viewer.setI18n(new PdfViewerI18n()
+                .setPreviousPage(getTranslation(locale, "pdf.previousPage"))
+                .setNextPage(getTranslation(locale, "pdf.nextPage"))
+                .setPageError(getTranslation(locale, "pdf.pageError"))
+                .setZoomIn(getTranslation(locale, "pdf.zoomIn"))
+                .setZoomOut(getTranslation(locale, "pdf.zoomOut"))
+                .setPageWidth(getTranslation(locale, "pdf.pageWidth"))
+                .setPageFit(getTranslation(locale, "pdf.pageFit"))
+                .setDocument(getTranslation(locale, "pdf.document"))
+                .setLink(getTranslation(locale, "pdf.link"))
+                .setGoToPage(getTranslation(locale, "pdf.goToPage"))
+                .setExternalLink(getTranslation(locale, "pdf.externalLink"))
+                .setDownload(getTranslation(locale, "pdf.download")));
+        var dialog = new Dialog(viewer);
+        dialog.setHeaderTitle(getTranslation(locale, "billing.print.number", invoice.getNumber()));
+        dialog.setWidth("min(60rem, 95vw)");
+        dialog.setHeight("90vh");
+        dialog.getFooter().add(Translations.bindText(new Button("", click -> dialog.close()), "pdf.close"));
+        dialog.open();
+        pdfDialog = dialog;
+    }
+
+    /** The open invoice dialog, for the test that opens one. */
+    Dialog pdfDialog() {
+        return pdfDialog;
     }
 
     /** One name, in both places an icon has to carry it. */

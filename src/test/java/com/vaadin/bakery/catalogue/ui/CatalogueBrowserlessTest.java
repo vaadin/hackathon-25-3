@@ -146,7 +146,7 @@ class CatalogueBrowserlessTest extends SpringBrowserlessTest {
                 find(com.vaadin.flow.component.combobox.MultiSelectComboBox.class).single();
 
         assertTrue(filter.isSelectAllButtonVisible(), "the button is shown");
-        assertEquals("Excluir todos", filter.getI18n().getSelectAll());
-        assertEquals("No excluir ninguno", filter.getI18n().getDeselectAll());
+        assertEquals("Seleccionar todos", filter.getI18n().getSelectAll());
+        assertEquals("Quitar todos", filter.getI18n().getDeselectAll());
     }
 }

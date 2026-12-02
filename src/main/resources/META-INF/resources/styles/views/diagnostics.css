@@ -9,6 +9,7 @@
  * height and the page reads as rows rather than as a ragged stack.
  */
 .diagnostics__panels {
+  container-type: inline-size;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr));
   gap: var(--vaadin-gap-m, 1rem);
@@ -79,4 +80,16 @@
   margin-block-start: 0;
   color: var(--vaadin-text-color-secondary);
   font-size: var(--vaadin-font-size-s, .875rem);
+}
+
+/*
+ * The two tables, navigations by route and fetches by caller, have more
+ * columns than a counter panel and read badly squeezed into one track, so they
+ * take two whenever there are two to take. With room for one only, a span of
+ * two would add a track the page does not have.
+ */
+@container (min-width: 41rem) {
+  .diagnostics__panel--wide {
+    grid-column: span 2;
+  }
 }

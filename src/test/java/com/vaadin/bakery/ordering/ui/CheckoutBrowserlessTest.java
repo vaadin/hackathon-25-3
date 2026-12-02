@@ -368,4 +368,19 @@ class CheckoutBrowserlessTest extends SpringBrowserlessTest {
         assertEquals(1, placed.stream().map(order -> order.getCustomer().getId()).distinct().count(),
                 "one customer");
     }
+
+    /**
+     * Place the order disables on click until the server has answered. Through
+     * an effect rather than bindEnabled for now, see the comment in the view
+     * and flow-components#10752.
+     */
+    @Test
+    void placeOrderCannotBeClickedTwice() {
+        navigate(CheckoutReviewView.class);
+
+        var place = find(com.vaadin.flow.component.button.Button.class).withText("Place the order").single();
+
+        assertEquals(com.vaadin.flow.component.shared.DisableOnClickMode.UNTIL_RESPONSE,
+                place.getDisableOnClickMode());
+    }
 }

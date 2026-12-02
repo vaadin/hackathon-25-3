@@ -47,6 +47,8 @@ public class OrderLineEditor extends Composite<Div> implements HasEnabled {
     private final CatalogueService catalogue;
     private final Div rows = new Div();
     private final List<Row> live = new ArrayList<>();
+    private final List<java.util.function.Consumer<com.vaadin.flow.component.HasValue<?, ?>>> newFieldListeners =
+            new ArrayList<>();
     private final Span total = new Span();
 
     // Bumped on every change to a row, so the computed text bindings that read
@@ -208,7 +210,25 @@ public class OrderLineEditor extends Composite<Div> implements HasEnabled {
         var row = new Row();
         live.add(row);
         rows.add(row.layout);
+        newFieldListeners.forEach(listener -> {
+            listener.accept(row.product);
+            listener.accept(row.quantity);
+            listener.accept(row.comment);
+        });
         return row;
+    }
+
+    /**
+     * Told about every field of every row, the ones there now and each one
+     * added later. The counter order uses it to keep the AI form controller
+     * away from them: from 25.4 the controller walks into composites, so it
+     * would see a line's fields and could write them directly, skipping the
+     * tool that checks the product exists.
+     */
+    public void forEachLineFieldFromNowOn(
+            java.util.function.Consumer<com.vaadin.flow.component.HasValue<?, ?>> listener) {
+        forEachLineField(listener);
+        newFieldListeners.add(listener);
     }
 
     private void changed() {

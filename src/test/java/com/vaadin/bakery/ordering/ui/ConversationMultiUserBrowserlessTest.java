@@ -112,4 +112,31 @@ class ConversationMultiUserBrowserlessTest extends SpringBrowserlessTest {
         assertTrue(activity.forOrder(reference).peek() > before,
                 "the shared value moved, which is what reaches the other screens");
     }
+
+    /**
+     * An attachment links to itself and says what it is. The panel had passed
+     * the type as the link and the link as the type since it was written, so
+     * every attachment pointed at "application/pdf" and opened nothing.
+     */
+    @Test
+    void anAttachmentLinksToItselfAndSaysWhatItIs() {
+        var reference = anOpenOrder();
+        var attachment = new com.vaadin.bakery.ordering.OrderMessageAttachment();
+        attachment.setFilename("brief.pdf");
+        attachment.setContentType("application/pdf");
+        attachment.setData(new byte[] { '%', 'P', 'D', 'F' });
+        attachment.setSizeBytes(4);
+        orderService.post(reference, "Marta", false, null, "The design", List.of(attachment));
+
+        navigate(com.vaadin.bakery.catalogue.ui.StorefrontView.class);
+        var panel = new ConversationPanel(orderService, activity, reference, false, null, "Marta", false);
+        com.vaadin.flow.component.UI.getCurrent().add(panel);
+        var shown = panel.list().getItems().stream()
+                .flatMap(item -> item.getAttachments().stream())
+                .filter(item -> "brief.pdf".equals(item.name()))
+                .findFirst().orElseThrow();
+
+        org.junit.jupiter.api.Assertions.assertEquals("application/pdf", shown.mimeType());
+        org.junit.jupiter.api.Assertions.assertTrue(shown.url().startsWith("attachments/"), "the link is the link: " + shown.url());
+    }
 }

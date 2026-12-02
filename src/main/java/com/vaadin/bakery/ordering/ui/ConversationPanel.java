@@ -1,11 +1,5 @@
 package com.vaadin.bakery.ordering.ui;
 
-import com.vaadin.flow.component.button.Button;
-import com.vaadin.flow.component.dialog.Dialog;
-import com.vaadin.flow.component.pdfviewer.PdfViewer;
-import com.vaadin.flow.component.pdfviewer.PdfViewerI18n;
-import com.vaadin.flow.server.streams.DownloadHandler;
-import com.vaadin.flow.server.streams.DownloadResponse;
 import com.vaadin.bakery.ordering.OrderMessageLine;
 import com.vaadin.bakery.ordering.OrderService;
 import com.vaadin.bakery.people.User;
@@ -42,7 +36,6 @@ public class ConversationPanel extends Composite<Div> {
     private final String authorName;
     private final MessageList list = new MessageList();
     private final java.util.function.Supplier<List<Event>> events;
-    private Dialog pdfDialog;
 
     /**
      * Something that happened to the order rather than something somebody said,
@@ -80,15 +73,6 @@ public class ConversationPanel extends Composite<Div> {
             getContent().addClassName("conversation--merged");
         }
         getContent().add(list);
-        // A PDF opens where it is, in the viewer 25.4 brings, rather than as a
-        // download that takes the reader away from the order. Anything else
-        // keeps the link the component gives it.
-        list.addAttachmentClickListener(event -> {
-            var attachment = event.getAttachment();
-            if ("application/pdf".equals(attachment.mimeType())) {
-                openPdf(attachment);
-            }
-        });
 
         if (closed) {
             getContent().add(Translations.bindText(new Paragraph(), "conversation.closed"));
@@ -183,7 +167,7 @@ public class ConversationPanel extends Composite<Div> {
                         // linked to "image/png" and its type was a path: nothing
                         // opened, and nothing said why.
                         .map(attachment -> new MessageListItem.Attachment(attachment.filename(),
-                                "attachments/" + attachment.id(), attachment.contentType()))
+                                attachmentUrl(attachment.id()), attachment.contentType()))
                         .toList());
             }
             items.add(item);
@@ -208,57 +192,16 @@ public class ConversationPanel extends Composite<Div> {
     }
 
     /**
-     * The viewer in a dialog, on bytes read through the service for this
-     * order alone. The id comes from the attachment's own link, and an id that
-     * is not this order's answers nothing.
+     * Where an attachment is served. Staff are signed in, so the order is
+     * enough; a customer is not, so their link carries the tracking token the
+     * page itself was opened with.
      */
-    private void openPdf(MessageListItem.Attachment attachment) {
-        var url = attachment.url();
-        Long id;
-        try {
-            id = Long.valueOf(url.substring(url.lastIndexOf('/') + 1));
-        } catch (NumberFormatException notOurs) {
-            return;
+    private String attachmentUrl(Long id) {
+        var url = "attachments/" + reference + "/" + id;
+        if (staffSide) {
+            return url;
         }
-        var file = orders.attachment(reference, id);
-        if (file.isEmpty()) {
-            return;
-        }
-        var viewer = new PdfViewer(DownloadHandler.fromInputStream(event -> new DownloadResponse(
-                new java.io.ByteArrayInputStream(file.get().data()), file.get().filename(),
-                file.get().contentType(), file.get().data().length)));
-        viewer.setFileName(file.get().filename());
-        // The dialog already names the file, so the viewer's own header would
-        // say it twice; without it the toolbar stays open.
-        viewer.setHeaderVisible(false);
-        viewer.setSizeFull();
-        viewer.setI18n(new PdfViewerI18n()
-                .setPreviousPage(getTranslation("pdf.previousPage"))
-                .setNextPage(getTranslation("pdf.nextPage"))
-                .setPageError(getTranslation("pdf.pageError"))
-                .setZoomIn(getTranslation("pdf.zoomIn"))
-                .setZoomOut(getTranslation("pdf.zoomOut"))
-                .setPageWidth(getTranslation("pdf.pageWidth"))
-                .setPageFit(getTranslation("pdf.pageFit"))
-                .setDocument(getTranslation("pdf.document"))
-                .setLink(getTranslation("pdf.link"))
-                .setGoToPage(getTranslation("pdf.goToPage"))
-                .setExternalLink(getTranslation("pdf.externalLink"))
-                .setDownload(getTranslation("pdf.download")));
-        var dialog = new Dialog(viewer);
-        dialog.setHeaderTitle(file.get().filename());
-        dialog.setWidth("min(60rem, 95vw)");
-        dialog.setHeight("85vh");
-        dialog.addClassName("conversation__pdf");
-        var close = Translations.bindText(new Button("", click -> dialog.close()), "pdf.close");
-        dialog.getFooter().add(close);
-        dialog.open();
-        pdfDialog = dialog;
-    }
-
-    /** The open PDF dialog, for the test that opens one. */
-    Dialog pdfDialog() {
-        return pdfDialog;
+        return url + orders.trackingToken(reference).map(token -> "?t=" + token).orElse("");
     }
 
     public MessageList list() {
