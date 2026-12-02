@@ -87,7 +87,7 @@ This is a rule about what a role may do, not about which screen it is on, so it 
 
 - `X-Frame-Options` is sent by default in 25.3 and stays on. The application is never framed.
 - CSRF is Vaadin's own for UIDL, Spring Security's for anything else.
-- Session fixation protection on login, sessions invalidated on logout.
+- Session fixation protection on login, sessions invalidated on logout. Logout sends the page to `.`, the application root, through a logout success handler: the default one builds the target from the context path and lands on the host root behind a prefix stripping proxy (vaadin/flow#27490).
 - Passwords are BCrypt with the default strength. The demo passwords are weak on purpose and the README says so.
 - Actuator endpoints are exposed only under the `observability` profile, and `/actuator/**` requires `ROLE_ADMIN` except for `health`.
 

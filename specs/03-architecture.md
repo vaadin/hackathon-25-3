@@ -43,6 +43,7 @@ Errors travel as a small `DomainException` hierarchy (`NotFound`, `Conflict`, `R
 - Constructor injection everywhere. No field injection in views.
 - Views never format money or dates by hand. `Money` and the formatters in `base.ui` do it, locale aware.
 - View local models are records next to the view.
+- A URL the application hands to the browser, such as an `Image` source, an `Anchor` href or a page redirect, is relative with no leading slash: `images/products/ciabatta.webp`, not `/images/products/ciabatta.webp`. Flow sets the page base to the application root, so a relative URL works at any context path and behind a proxy that serves the application under a prefix. A leading slash resolves against the host root instead. The demo deployment on v-herd runs under `/hackathon-25-3/` and strips that prefix without sending `X-Forwarded-Prefix`, so even code that reads the context path builds the wrong URL there.
 
 ## Signals
 

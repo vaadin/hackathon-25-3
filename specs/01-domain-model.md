@@ -58,7 +58,7 @@ An entity rather than an enum, because the allergen list is regulatory and an ad
 | `descriptionMarkdown` | String | `@Size(max=4000)`, column `TEXT` | Rendered by the Markdown component, bound to a signal for live preview |
 | `priceCents` | int | `@Min(1) @Max(100000)` | |
 | `vatRate` | VatRate | `@NotNull` | `ZERO`, `REDUCED` 10 percent, `STANDARD` 21 percent |
-| `imagePath` | String | `@Size(max=255)` | Seed image under `/images/products/`, null falls back to a category placeholder |
+| `imagePath` | String | `@Size(max=255)` | Seed image file name, served from `images/products/` under the application root, null falls back to a category placeholder |
 | `allergens` | Set&lt;Allergen&gt; | `@ManyToMany` | |
 | `availableWeekdays` | Set&lt;DayOfWeek&gt; | `@ElementCollection` | Empty means every day. Feeds the disabled weekdays of the date picker |
 | `leadTimeDays` | int | `@Min(0) @Max(14)` | 0 for stocked items, 2 for celebration cakes. The slowest product in a cart sets the earliest pickup date |

@@ -39,7 +39,7 @@ Hero with the bakery name and today's opening hours, a row of featured products,
 
 `Image` is no longer an `HtmlContainer` in 25.3, so nothing nests inside it. The card composes image, badge and overlay as siblings in a positioned wrapper.
 
-Image resolution order: uploaded `ProductImage` from the database, then the seeded file under `/images/products/`, then the category placeholder.
+Image resolution order: uploaded `ProductImage` from the database, then the seeded file under `images/products/`, then the category placeholder. Every one of these URLs is relative, see Views in `03-architecture.md`.
 
 ### Sanitization
 
