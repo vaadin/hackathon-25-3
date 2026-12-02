@@ -41,11 +41,11 @@ import org.springframework.test.context.ActiveProfiles;
 class CheckoutBrowserlessTest extends SpringBrowserlessTest {
 
     /**
-     * The order received toast stays until it is dismissed. From 25.4 the
-     * browserless teardown destroys the session, the UI is removed with the
-     * toast still in it, and {@code Notification.onDetach} throws because it
-     * asks a UI that is going away to run before the next response. So the
-     * toast is taken off while the UI is still there. The row is in
+     * The order received toast stays until it is dismissed. The browserless
+     * teardown destroys the session with the toast still in the UI, the view
+     * closes it on detach, and {@code Notification.onDetach} then finds no UI
+     * and throws: https://github.com/vaadin/flow/issues/22936. So the toast is
+     * taken off while the UI is still there. The row is in
      * {@code specs/FEEDBACK-25.4.md}.
      */
     @AfterEach

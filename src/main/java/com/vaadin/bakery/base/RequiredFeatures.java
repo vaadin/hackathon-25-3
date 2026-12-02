@@ -23,7 +23,7 @@ public final class RequiredFeatures {
 
     public static final List<Feature> ALL = List.of(
             new Feature("copilotExperimentalFeatures", "Copilot features shown in the demo"),
-            new Feature("pdfViewerComponent", "PDF attachments in the order conversation"));
+            new Feature("pdfViewerComponent", "the invoice PDF viewer"));
 
     private RequiredFeatures() {
     }
