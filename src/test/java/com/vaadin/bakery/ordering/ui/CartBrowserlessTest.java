@@ -42,7 +42,7 @@ class CartBrowserlessTest extends SpringBrowserlessTest {
         var cart = cart();
         assertEquals(0, cart.count());
 
-        var add = find(Button.class).withText("Add").first();
+        var add = find(Button.class).withText("Add").atIndex(1);
         test(add).click();
 
         assertEquals(1, cart.count(), "the badge reads this same signal");

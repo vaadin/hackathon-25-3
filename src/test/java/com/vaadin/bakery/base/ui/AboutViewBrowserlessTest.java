@@ -36,9 +36,7 @@ class AboutViewBrowserlessTest extends SpringBrowserlessTest {
         navigate(AboutView.class);
 
         var text = find(Table.class).all().get(1).getElement().getTextRecursively();
-        assertTrue(text.contains("breadcrumbsComponent"), text);
-        assertTrue(text.contains("switchComponent"), text);
-        assertTrue(text.contains("aiComponents"), text);
+        assertTrue(text.contains("copilotExperimentalFeatures"), text);
     }
 
     @Test

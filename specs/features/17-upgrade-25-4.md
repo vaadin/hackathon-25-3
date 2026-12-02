@@ -39,11 +39,11 @@ The `vaadin-prereleases` repository stays, because rc1 is a prerelease and the A
 | --- | --- | --- | --- |
 | `breadcrumbsComponent` | Preview | Stable, the flag is gone | Removed from all three places |
 | `switchComponent` | Preview | Stable, the flag is gone | Removed from all three places |
-| `aiComponents` | Preview | Still preview | Stays |
+| `aiComponents` | Preview | Gone. The upgrade guide, indexed from beta3, still names it, but in rc1 no module contributes the flag and nothing in the AI jars reads it. Browserless refuses it as unknown | Removed from all three places. Found by the build, not by the documentation |
 | `copilotExperimentalFeatures` | Experimental | Still experimental, now also gates Copilot optimistic updates | Stays |
 | `pdfViewerComponent` | Did not exist | Preview | Not added here. Feature 18 adds it with the component that needs it |
 
-`StartupReportTest` restores the properties file byte for byte after it runs, which is a workaround in its own right, and it keeps doing so.
+That leaves `copilotExperimentalFeatures` as the only flag the application sets, and it is now the one `RequiredFeatures` names, so the startup report and its tests still have a flag to watch. `StartupReportTest` restores the properties file byte for byte after it runs, which is a workaround in its own right, and it keeps doing so.
 
 ### AI class renames
 
@@ -61,6 +61,8 @@ The `vaadin-prereleases` repository stays, because rc1 is a prerelease and the A
 `BakeryDatabase` implements `QueryExecutor` instead of `DatabaseProvider`, and its guard rails do not change: three views, one statement, `SELECT` only, 500 rows, five seconds, refusals through `ToolException`. `QueryPage`, which lets the grid assistant page through a `QueryExecutor`, is new in 25.4 and belongs to feature 18 if it is taken at all.
 
 Our own class names follow the platform's spelling only where they wrap a platform type by name: `LLMProviderFactory` becomes `LlmProviderFactory`, and `SpringAIAssistantConfiguration` becomes `SpringAiAssistantConfiguration`. Names that are ours alone stay as they are.
+
+Two changes the upgrade guide does not mention broke the build. `AiController.onRequest()` takes a `RequestListener.RequestEvent` now, so `Controllers` passes it on. And `FormAiController.restoreFieldSource` is gone with nothing in its place, so the code that marked the order lines and the pickup slot as the assistant's work, and the two tests that described it, are deleted; both are rows in `FEEDBACK-25.4.md`.
 
 `AiOrchestrator.Builder#withTools(Object...)` and `LlmProvider.LlmRequest#tools()` are deprecated in 25.4. If the orchestrator wiring uses them, the replacement is named in the epic, or the deprecation is a row in `FEEDBACK-25.4.md` when there is none.
 
@@ -84,8 +86,8 @@ Every open workaround is retested on rc1. A workaround that 25.4 makes unnecessa
 
 | Workaround | Where it lives | On 25.4.0-rc1 |
 | --- | --- | --- |
-| `flow-maven-plugin` for `install-dev-cli` | `pom.xml` | Removed: the goal is back under the `vaadin` prefix |
-| Badge text not shown, web-components#12663 | `styles/base/components.css`, guarded by `BadgeTextIT` | Delete the rule, run `BadgeTextIT`. If it passes the rule stays deleted |
+| `flow-maven-plugin` for `install-dev-cli` | `pom.xml` | **Removed.** `mvn vaadin:install-dev-cli` installed the 25.4 loop |
+| Badge text not shown, web-components#12663 | `styles/base/components.css`, guarded by `BadgeTextIT` | **Removed.** The rule is deleted and `BadgeTextIT` passes on rc1 |
 | No `BadgeVariant` for Lumo's primary badge | `base/ui/MainLayout.java` | Retest |
 | Camera capture through `setProperty("capture", ...)` | `assistant/ui/PhoneOrderView.java` | Replaced by `Upload#setCapture`, feature 18 |
 | `maxFiles(1)` upload button latches | `assistant/ui/PhoneOrderView.java` | Retest |
@@ -97,7 +99,7 @@ Every open workaround is retested on rc1. A workaround that 25.4 makes unnecessa
 | Invalid tool JSON schema silently dropped | `assistant/PickupSlotTool.java` | Retest |
 | Form discovery skips `Composite`, own tools | `assistant/PickupSlotTool.java`, `OrderLineTool.java` | Retest |
 | AI source tracking never filled by any model | `assistant/ui/PhoneOrderView.java` | Retest with the live assistant, `live-ai` tag |
-| `restoreFieldSource` remembers but shows no marker | `FormFillingGuardrailsBrowserlessTest` | Retest |
+| `restoreFieldSource` remembers but shows no marker | `FormFillingGuardrailsBrowserlessTest` | **Gone with the method.** 25.4 removed `restoreFieldSource`, so the code and the tests that used it are deleted |
 | `FormAIController` constructor makes a blocking licence call | `base/CommercialLicence.java` | Retest: whether the commercial check still blocks five minutes in the constructor |
 | No Spring AI `ChatModel` to `LLMProvider` auto configuration | `src/ai/java/.../SpringAIAssistantConfiguration.java`, `assistant/LLMProviderFactory.java` | Retest |
 | `GridAIController` fails on a SQL `TIME` column | `schema-h2.sql`, `schema-postgresql.sql` | Retest |
@@ -125,6 +127,7 @@ Every open workaround is retested on rc1. A workaround that 25.4 makes unnecessa
 | Charts ignore the theme, `setStyledMode(true)` | `ordering/ui/DashboardView.java` | Retest |
 | Static CSS `@import` blocked by security, `/styles/**` permitted | `base/security/SecurityConfiguration.java` | Retest |
 | Deprecated `VaadinIcon.MOON_O`, `MOON` used | `base/ui/AppearanceSettings.java` | Nothing to retest, recorded |
+| `CrudI18n.createDefault()` deprecated | `ordering/ui/ClosureAdminView.java`, `people/ui/UserAdminView.java` | **Replaced** by a fresh `CrudI18n` with the delete confirmation built by hand. Checked in the browser: the confirmation shows our texts |
 | No `Grid.bindItems`, an effect calls `setItems` | the boards | Retest |
 | `AppLayout` content shifts on cold load | `KitchenSummaryOverlayIT.java`, `BrowserIT.java` | Retest |
 | CSS grid inside `VerticalLayout` collapses | `styles/` | Retest |
@@ -157,16 +160,16 @@ Every open workaround is retested on rc1. A workaround that 25.4 makes unnecessa
 ## Acceptance criteria
 
 ### AC1: The build is on 25.4.0-rc1
-- [ ] `vaadin.version` is 25.4.0-rc1 and the Spring Boot parent is 4.2.0
-- [ ] `flow-maven-plugin` is gone and `mvn vaadin:install-dev-cli` installs the dev loop
-- [ ] `./mvnw verify` is green on the default profile with no licence, no OpenAI key and no network
-- [ ] `./mvnw verify -Pit` is green
-- [ ] The `observability`, `postgres` and `production` profiles build
+- [x] `vaadin.version` is 25.4.0-rc1 and the Spring Boot parent is 4.2.0
+- [x] `flow-maven-plugin` is gone and `mvn vaadin:install-dev-cli` installs the dev loop
+- [ ] `./mvnw verify` is green on the default profile with no licence, no OpenAI key and no network. Green with no OpenAI key; the run had a licence and network on this machine, so the other two are not proven
+- [x] `./mvnw verify -Pit` is green
+- [x] The `observability`, `postgres` and `production` profiles build
 
 ### AC2: Flags and names follow the platform
-- [ ] `breadcrumbsComponent` and `switchComponent` are gone from the properties file, `RequiredFeatures` and the startup report
-- [ ] No class in the application names an `AI` or `LLM` platform type
-- [ ] `BakeryDatabase` is a `QueryExecutor` and keeps every guard rail it had
+- [x] `breadcrumbsComponent` and `switchComponent` are gone from the properties file, `RequiredFeatures` and the startup report
+- [x] No class in the application names an `AI` or `LLM` platform type
+- [x] `BakeryDatabase` is a `QueryExecutor` and keeps every guard rail it had
 
 ### AC3: Nothing a user sees has changed
 - [ ] Every screen renders in Aura and Lumo, light and dark, at 390 and 1280 pixels, with no new overflow and no control moved into the label column
@@ -175,7 +178,7 @@ Every open workaround is retested on rc1. A workaround that 25.4 makes unnecessa
 ### AC4: Every workaround has an answer
 - [ ] Every row of the recheck table above says removed, still needed, or replaced in feature 18
 - [ ] Every row of `FEEDBACK-25.3.md` and `FEEDBACK-PLATFORM.md` that 25.4 fixes is marked fixed in 25.4.0-rc1, not deleted
-- [ ] Every new finding is a row in `FEEDBACK-25.4.md`
+- [x] Every new finding is a row in `FEEDBACK-25.4.md`
 
 ### AC5: The deployment still works
 - [ ] `python3 vherd.py check` builds and starts the image under 512 MB
@@ -183,7 +186,13 @@ Every open workaround is retested on rc1. A workaround that 25.4 makes unnecessa
 
 ### Still open
 
-Nothing has been done yet. This is the specification the epic starts from.
+Epic 17 is built. What is not done:
+
+- AC3 was walked at 1280 pixels on the counter order, the user editor with its delete confirmation and the product editor, and at 390 on the closures and the counter order with no overflow. Not in both themes, and not on the checkout contact form.
+- AC4: the rows marked in bold in the recheck table have their answer. Every other row is still in place and was not retested on rc1, only carried by the suite passing.
+- UPG-02, the push fallback warning, is not asserted. UPG-04 is covered by `SmokeIT` passing, which does not measure the label column.
+- The dev loop timings in `10-dev-loop.md` were not measured again.
+- `OrderDetailsBandIT` failed on rc1 for a reason that was ours: it counted order lines, and the date shifted dataset put an order with one line first. It now counts every box in the band.
 
 ## Test cases
 

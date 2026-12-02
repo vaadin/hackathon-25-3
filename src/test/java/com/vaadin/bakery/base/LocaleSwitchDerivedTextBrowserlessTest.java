@@ -10,7 +10,6 @@ import com.vaadin.bakery.ordering.ui.OrderBoardView;
 import com.vaadin.browserless.SpringBrowserlessTest;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.grid.Grid;
-import com.vaadin.browserless.component.GridKt;
 import java.util.Locale;
 import java.util.stream.Collectors;
 import org.junit.jupiter.api.BeforeEach;
@@ -47,7 +46,7 @@ class LocaleSwitchDerivedTextBrowserlessTest extends SpringBrowserlessTest {
 
     /** Everything the first row actually renders, joined. */
     private String firstRow() {
-        return GridKt._getFormattedRow(board(), 0).stream().collect(Collectors.joining(" | "));
+        return formattedRow(board(), 0).stream().collect(Collectors.joining(" | "));
     }
 
     @Test
@@ -82,5 +81,22 @@ class LocaleSwitchDerivedTextBrowserlessTest extends SpringBrowserlessTest {
 
         var inSpanish = firstRow();
         assertFalse(inEnglish.equals(inSpanish), "the row is not the same text in both languages");
+    }
+
+    /**
+     * What a row draws, visible columns only. 25.4 removed the Kotlin helpers
+     * this used to call, `GridKt._getFormattedRow`, and the tester reads one
+     * cell at a time by its index among all columns.
+     */
+    private java.util.List<String> formattedRow(Grid<?> grid, int row) {
+        var tester = test(grid);
+        var cells = new java.util.ArrayList<String>();
+        var columns = grid.getColumns();
+        for (int index = 0; index < columns.size(); index++) {
+            if (columns.get(index).isVisible()) {
+                cells.add(tester.getCellText(row, index));
+            }
+        }
+        return cells;
     }
 }

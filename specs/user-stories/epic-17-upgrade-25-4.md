@@ -9,9 +9,9 @@
 ### US-17.1: Versions and build
 
 **Tasks:**
-- [ ] `vaadin.version` 25.4.0-rc1, Spring Boot parent 4.2.0
-- [ ] Remove `flow-maven-plugin`, install the dev loop with `mvn vaadin:install-dev-cli`
-- [ ] Build the `observability`, `postgres` and `production` profiles once each
+- [x] `vaadin.version` 25.4.0-rc1, Spring Boot parent 4.2.0
+- [x] Remove `flow-maven-plugin`, install the dev loop with `mvn vaadin:install-dev-cli`
+- [x] Build the `observability`, `postgres` and `production` profiles once each
 - [ ] `./mvnw verify` green on the default profile, offline, with no licence and no OpenAI key
 
 **25.4 APIs:** none. Platform versions only.
@@ -22,8 +22,8 @@
 ### US-17.2: Feature flags
 
 **Tasks:**
-- [ ] Remove `breadcrumbsComponent` and `switchComponent` from `vaadin-featureflags.properties`, `RequiredFeatures` and the startup report
-- [ ] Startup lists `aiComponents` and `copilotExperimentalFeatures` and nothing 25.4 removed
+- [x] Remove `breadcrumbsComponent` and `switchComponent` from `vaadin-featureflags.properties`, `RequiredFeatures` and the startup report
+- [x] Startup lists `copilotExperimentalFeatures` and nothing 25.4 removed. `aiComponents` went too: rc1 has no such flag
 
 **Verified by:** `StartupReportTest`
 
@@ -32,9 +32,9 @@
 ### US-17.3: AI renames
 
 **Tasks:**
-- [ ] Rename every `AI` and `LLM` platform type to `Ai` and `Llm` in main, `src/ai/java` and tests
-- [ ] `BakeryDatabase` implements `QueryExecutor` with the same guard rails
-- [ ] Rename `LLMProviderFactory` and `SpringAIAssistantConfiguration` to follow the platform spelling
+- [x] Rename every `AI` and `LLM` platform type to `Ai` and `Llm` in main, `src/ai/java` and tests
+- [x] `BakeryDatabase` implements `QueryExecutor` with the same guard rails
+- [x] Rename `LLMProviderFactory` and `SpringAIAssistantConfiguration` to follow the platform spelling
 - [ ] Replace `AiOrchestrator.Builder#withTools(Object...)` if used, or record the deprecation in `FEEDBACK-25.4.md`
 - [ ] `live-ai` tests pass against a real model once
 
@@ -46,10 +46,10 @@
 ### US-17.4: Deprecations and changed behaviour
 
 **Tasks:**
-- [ ] `ColumnChooser` on `setDynamicContentProvider`
-- [ ] Invoice CSV export off the deprecated `DownloadEvent#setFileName` and `inline()`
-- [ ] Grep proves no two way signal binding is missing a write callback
-- [ ] Retest `SmokeIT` and `OrderDetailsBandIT` against Lit rendered grid cells
+- [x] `ColumnChooser` on `setDynamicContentProvider`
+- [x] Invoice CSV export off the deprecated `DownloadEvent#setFileName` and `inline()`. It never used them: the rc1 build reports no deprecation there
+- [x] Grep proves no two way signal binding is missing a write callback
+- [x] Retest `SmokeIT` and `OrderDetailsBandIT` against Lit rendered grid cells
 - [ ] Check the date part CSS against the new Date Picker parts
 - [ ] Look at every `FormLayout` screen in both themes at 390 and 1280 pixels, wrap any button that moved into the label column
 
@@ -61,9 +61,9 @@
 
 **Tasks:**
 - [ ] Every row of the recheck table in the feature document has its answer
-- [ ] Delete the badge text CSS and run `BadgeTextIT`
+- [x] Delete the badge text CSS and run `BadgeTextIT`
 - [ ] Mark every row that 25.4 fixed in `FEEDBACK-25.3.md` and `FEEDBACK-PLATFORM.md` as fixed in 25.4.0-rc1
-- [ ] Every new finding is a row in `FEEDBACK-25.4.md`
+- [x] Every new finding is a row in `FEEDBACK-25.4.md`
 
 **Verified by:** `BadgeTextIT`
 
@@ -72,8 +72,8 @@
 ### US-17.6: Words and tools
 
 **Tasks:**
-- [ ] Version strings in `CLAUDE.md`, `README.md`, `REPORT.md`, `DEMO.md`
-- [ ] Documentation queries pinned to `vaadin_version: "25.4"` in `CLAUDE.md` and `.claude/commands/story/implement.md`
+- [x] Version strings in `CLAUDE.md`, `README.md`, `REPORT.md`, `DEMO.md`
+- [x] Documentation queries pinned to `vaadin_version: "25.4"` in `CLAUDE.md` and `.claude/commands/story/implement.md`
 - [ ] Regenerate the dev loop skill files with the 25.4 install and measure `10-dev-loop.md` again
 - [ ] `python3 vherd.py check`, push, and the v-herd build is up to date
 
@@ -83,7 +83,7 @@
 
 ## Left undone
 
-Nothing has been started.
+See **Still open** in the feature document: the workaround rows not marked there were not retested on rc1, the screens were not walked in both themes, the dev loop was not measured again, and the live assistant tests were not run against a real model.
 
 ## Definition of Done
 

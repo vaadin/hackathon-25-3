@@ -1,6 +1,6 @@
 package com.vaadin.bakery.assistant;
 
-import com.vaadin.flow.component.ai.provider.LLMProvider;
+import com.vaadin.flow.component.ai.provider.LlmProvider;
 import java.util.function.Supplier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -24,7 +24,7 @@ import org.springframework.util.ClassUtils;
  * quietly fallen back and looks, to anyone watching a demo, like a working
  * assistant.
  *
- * The live half arrives as an {@link LLMProviderFactory} rather than as a
+ * The live half arrives as an {@link LlmProviderFactory} rather than as a
  * provider, and this class never names a Spring AI type. That is deliberate:
  * without the profile there is no Spring AI on the classpath, and a
  * configuration class that mentioned one would not load at all.
@@ -38,7 +38,7 @@ public class AssistantConfiguration {
     private static final String CHAT_MODEL = "org.springframework.ai.chat.model.ChatModel";
 
     @Bean
-    public AssistantStatus assistantStatus(ObjectProvider<LLMProviderFactory> factories,
+    public AssistantStatus assistantStatus(ObjectProvider<LlmProviderFactory> factories,
             Environment environment) {
         var live = factories.getIfAvailable();
         if (live == null) {
@@ -114,7 +114,7 @@ public class AssistantConfiguration {
     }
 
     /** What the about page and every assistant panel ask before offering one. */
-    public record AssistantStatus(String name, Supplier<LLMProvider> perOrchestrator, Reason reason) {
+    public record AssistantStatus(String name, Supplier<LlmProvider> perOrchestrator, Reason reason) {
 
         public boolean isAvailable() {
             return perOrchestrator != null;
@@ -124,7 +124,7 @@ public class AssistantConfiguration {
          * A provider for one orchestrator. Never hand the same instance to two:
          * the second is refused and its screen silently falls back.
          */
-        public LLMProvider newSession() {
+        public LlmProvider newSession() {
             if (!isAvailable()) {
                 throw new IllegalStateException("There is no language model provider. "
                         + "Ask isAvailable() before building an orchestrator.");

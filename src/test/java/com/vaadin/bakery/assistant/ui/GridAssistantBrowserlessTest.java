@@ -6,9 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.vaadin.bakery.Application;
 import com.vaadin.bakery.TestLogin;
 import com.vaadin.browserless.SpringBrowserlessTest;
-import com.vaadin.browserless.component.GridKt;
 import com.vaadin.browserless.internal.MockVaadin;
-import com.vaadin.flow.component.ai.grid.AIDataRow;
+import com.vaadin.flow.component.ai.grid.AiDataRow;
 import com.vaadin.flow.component.grid.Grid;
 import java.util.function.BooleanSupplier;
 import org.junit.jupiter.api.BeforeEach;
@@ -23,7 +22,7 @@ import org.springframework.test.context.ActiveProfiles;
  * model and answered from the database.
  *
  * The specification originally asked for an answer drawn from the rows on
- * screen. {@code GridAIController} does not work that way, so what this proves
+ * screen. {@code GridAiController} does not work that way, so what this proves
  * is the criterion the platform can keep: the answer comes from the three views
  * the assistant is allowed to read, and from nothing else.
  *
@@ -82,7 +81,7 @@ class GridAssistantBrowserlessTest extends SpringBrowserlessTest {
     private int rowsAfter(BoardAskView view, String question) {
         view.ask().ask(question);
         settle(() -> !view.answers().getColumns().isEmpty()
-                && GridKt._getFormattedRowOrNull(view.answers(), 0) != null);
+                && test(view.answers()).size() > 0 && !formattedRow(view.answers(), 0).isEmpty());
         return view.answers().getColumns().size();
     }
 
@@ -97,7 +96,7 @@ class GridAssistantBrowserlessTest extends SpringBrowserlessTest {
 
         // The model chooses the column names, so what is asserted is that the
         // rows are this bakery's orders and that every cell drew.
-        var row = GridKt._getFormattedRow(view.answers(), 0);
+        var row = formattedRow(view.answers(), 0);
         assertTrue(row.stream().anyMatch(cell -> cell.startsWith("ORD-")), row.toString());
     }
 
@@ -107,7 +106,7 @@ class GridAssistantBrowserlessTest extends SpringBrowserlessTest {
         var view = open();
 
         assertTrue(rowsAfter(view, "which orders have an allergen comment") > 0);
-        assertFalse(GridKt._getFormattedRow(view.answers(), 0).isEmpty(), "and every cell drew");
+        assertFalse(formattedRow(view.answers(), 0).isEmpty(), "and every cell drew");
     }
 
     /** The third demo question, so all three in the specification are recorded. */
@@ -116,7 +115,7 @@ class GridAssistantBrowserlessTest extends SpringBrowserlessTest {
         var view = open();
 
         assertTrue(rowsAfter(view, "which customer ordered the most this week") > 0);
-        assertFalse(GridKt._getFormattedRow(view.answers(), 0).isEmpty(), "and every cell drew");
+        assertFalse(formattedRow(view.answers(), 0).isEmpty(), "and every cell drew");
     }
 
     /**
@@ -145,9 +144,26 @@ class GridAssistantBrowserlessTest extends SpringBrowserlessTest {
     }
 
 
-    private String headers(Grid<AIDataRow> grid) {
+    private String headers(Grid<AiDataRow> grid) {
         return grid.getColumns().stream()
                 .map(column -> column.getHeaderText() == null ? "" : column.getHeaderText())
                 .reduce("", (left, right) -> left + "|" + right);
+    }
+
+    /**
+     * What a row draws, visible columns only. 25.4 removed the Kotlin helpers
+     * this used to call, `GridKt._getFormattedRow`, and the tester reads one
+     * cell at a time by its index among all columns.
+     */
+    private java.util.List<String> formattedRow(Grid<?> grid, int row) {
+        var tester = test(grid);
+        var cells = new java.util.ArrayList<String>();
+        var columns = grid.getColumns();
+        for (int index = 0; index < columns.size(); index++) {
+            if (columns.get(index).isVisible()) {
+                cells.add(tester.getCellText(row, index));
+            }
+        }
+        return cells;
     }
 }

@@ -2,7 +2,7 @@ package com.vaadin.bakery.assistant;
 
 import com.vaadin.bakery.ordering.SlotService;
 import com.vaadin.bakery.ordering.ui.SlotPicker;
-import com.vaadin.flow.component.ai.provider.LLMProvider;
+import com.vaadin.flow.component.ai.provider.LlmProvider;
 import com.vaadin.flow.component.ai.provider.ToolException;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -19,10 +19,10 @@ import tools.jackson.databind.JsonNode;
  *
  * It is also a tool for a duller reason. The slot picker is a
  * {@code Composite}, and form field discovery does not walk into one, so its
- * date and time are invisible to {@code FormAIController} whatever the
+ * date and time are invisible to {@code FormAiController} whatever the
  * container holds. Recorded in {@code specs/FEEDBACK-25.3.md}.
  */
-public final class PickupSlotTool implements LLMProvider.ToolSpec {
+public final class PickupSlotTool implements LlmProvider.ToolSpec {
 
     private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger(PickupSlotTool.class);
 

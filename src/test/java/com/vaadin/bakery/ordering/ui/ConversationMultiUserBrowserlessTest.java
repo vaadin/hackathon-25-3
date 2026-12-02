@@ -59,7 +59,7 @@ class ConversationMultiUserBrowserlessTest extends SpringBrowserlessTest {
     }
 
     private MessageList list() {
-        return find(MessageList.class).first();
+        return find(MessageList.class).atIndex(1);
     }
 
     @Test

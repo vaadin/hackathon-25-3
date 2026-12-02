@@ -7,8 +7,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.vaadin.bakery.Application;
 import com.vaadin.bakery.assistant.AssistantConfiguration.AssistantStatus;
-import com.vaadin.flow.component.ai.common.AIAttachment;
-import com.vaadin.flow.component.ai.provider.LLMProvider;
+import com.vaadin.flow.component.ai.common.AiAttachment;
+import com.vaadin.flow.component.ai.provider.LlmProvider;
 import com.vaadin.flow.component.ai.provider.ResponseMetadata;
 import java.time.Duration;
 import java.util.List;
@@ -48,7 +48,7 @@ class LiveAssistantTest {
     @Test
     void theProviderIsTheRealOne() {
         assertTrue(assistant.isAvailable(), "expected a live provider, the application reports " + assistant.describe());
-        assertEquals("SpringAILLMProvider", assistant.describe());
+        assertEquals("SpringAiLlmProvider", assistant.describe());
     }
 
     @Test
@@ -74,15 +74,15 @@ class LiveAssistantTest {
         assertTrue(metadata.get().tokenUsage().totalTokens() > 0, "and a turn that cost nothing did not happen");
     }
 
-    private LLMProvider.LLMRequest ask(String message, Consumer<ResponseMetadata> metadataSink) {
-        return new LLMProvider.LLMRequest() {
+    private LlmProvider.LlmRequest ask(String message, Consumer<ResponseMetadata> metadataSink) {
+        return new LlmProvider.LlmRequest() {
             @Override
             public String userMessage() {
                 return message;
             }
 
             @Override
-            public List<AIAttachment> attachments() {
+            public List<AiAttachment> attachments() {
                 return List.of();
             }
 
@@ -92,12 +92,7 @@ class LiveAssistantTest {
             }
 
             @Override
-            public Object[] tools() {
-                return new Object[0];
-            }
-
-            @Override
-            public List<LLMProvider.ToolSpec> explicitTools() {
+            public List<LlmProvider.ToolSpec> explicitTools() {
                 return List.of();
             }
 

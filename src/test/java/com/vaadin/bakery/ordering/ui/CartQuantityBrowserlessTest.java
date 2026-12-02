@@ -53,7 +53,7 @@ class CartQuantityBrowserlessTest extends SpringBrowserlessTest {
         assertEquals(3, cart.count(), "three to begin with");
         var totalOfThree = cart.grossAmount().cents();
 
-        var quantity = find(IntegerField.class).first();
+        var quantity = find(IntegerField.class).atIndex(1);
         test(quantity).setValue(2);
 
         assertEquals(2, cart.count(), "the badge follows the line");
@@ -74,7 +74,7 @@ class CartQuantityBrowserlessTest extends SpringBrowserlessTest {
         navigate(CartView.class);
         var totalOfOne = cart.grossAmount().cents();
 
-        test(find(IntegerField.class).first()).setValue(4);
+        test(find(IntegerField.class).atIndex(1)).setValue(4);
 
         assertEquals(4, cart.count(), "four now");
         assertEquals(totalOfOne * 4, cart.grossAmount().cents(), "and four times the money");

@@ -65,12 +65,12 @@ class StartupReportTest extends SpringBrowserlessTest {
 
     @Test
     void aFlagThatIsOffIsReportedByName() {
-        flags().setEnabled("switchComponent", false);
+        flags().setEnabled("copilotExperimentalFeatures", false);
 
         var missing = StartupReport.missing(flags());
 
         assertEquals(1, missing.size(), "exactly the one that was turned off, got " + missing);
-        assertEquals("switchComponent", missing.getFirst().id());
+        assertEquals("copilotExperimentalFeatures", missing.getFirst().id());
         assertFalse(missing.getFirst().usedFor().isBlank(), "and it says what it was needed for");
     }
 
@@ -85,7 +85,7 @@ class StartupReportTest extends SpringBrowserlessTest {
         navigate("about", com.vaadin.bakery.base.ui.AboutView.class);
         assertFalse(flagTableText().toLowerCase().contains("off"), "everything is on to begin with");
 
-        flags().setEnabled("aiComponents", false);
+        flags().setEnabled("copilotExperimentalFeatures", false);
         // Away and back: navigating to the route you are already on is a no
         // operation, so the view is not rebuilt and reads its old answer. The
         // row is in specs/FEEDBACK-PLATFORM.md.
@@ -99,7 +99,7 @@ class StartupReportTest extends SpringBrowserlessTest {
     private String flagTableText() {
         return find(Table.class).all().stream()
                 .map(table -> table.getElement().getTextRecursively())
-                .filter(text -> text.contains("breadcrumbsComponent"))
+                .filter(text -> text.contains("copilotExperimentalFeatures"))
                 .findFirst()
                 .orElseThrow(() -> new AssertionError("the about page has no flag table"));
     }

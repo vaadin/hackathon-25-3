@@ -1,6 +1,6 @@
 package com.vaadin.bakery.assistant;
 
-import com.vaadin.flow.component.ai.provider.DatabaseProvider;
+import com.vaadin.flow.component.ai.provider.QueryExecutor;
 import com.vaadin.flow.component.ai.provider.ToolException;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -39,7 +39,7 @@ import org.springframework.transaction.annotation.Transactional;
  * the first thing to add if this ever faces anything but a demo.
  */
 @Component
-public class BakeryDatabase implements DatabaseProvider {
+public class BakeryDatabase implements QueryExecutor {
 
     private static final Logger LOG = LoggerFactory.getLogger(BakeryDatabase.class);
 

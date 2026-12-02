@@ -5,8 +5,8 @@ import com.vaadin.bakery.assistant.AssistantHistory;
 import com.vaadin.bakery.assistant.AssistantPolicy;
 import com.vaadin.bakery.base.i18n.Translations;
 import com.vaadin.flow.component.Component;
-import com.vaadin.flow.component.ai.orchestrator.AIController;
-import com.vaadin.flow.component.ai.orchestrator.AIOrchestrator;
+import com.vaadin.flow.component.ai.orchestrator.AiController;
+import com.vaadin.flow.component.ai.orchestrator.AiOrchestrator;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H3;
 import com.vaadin.flow.component.html.Paragraph;
@@ -34,8 +34,8 @@ public class AskPanel extends Div {
     private static final Logger LOG = LoggerFactory.getLogger(AskPanel.class);
 
     private final TurnMeter meter = new TurnMeter();
-    private AIOrchestrator orchestrator;
-    private AIController controller;
+    private AiOrchestrator orchestrator;
+    private AiController controller;
 
     /**
      * @param titleKey     the heading over the question box
@@ -44,7 +44,7 @@ public class AskPanel extends Div {
      * @param controllerFor a factory, so the licence check happens where it can be caught
      */
     public AskPanel(AssistantStatus assistant, AssistantPolicy policy, AssistantHistory history, String titleKey,
-            String promptName, Component answer, Supplier<AIController> controllerFor) {
+            String promptName, Component answer, Supplier<AiController> controllerFor) {
         addClassName("ask-panel");
         add(Translations.bindText(new H3(), titleKey));
 
@@ -62,7 +62,7 @@ public class AskPanel extends Div {
 
         try {
             controller = controllerFor.get();
-            orchestrator = AIOrchestrator.builder(assistant.newSession(),
+            orchestrator = AiOrchestrator.builder(assistant.newSession(),
                             com.vaadin.bakery.assistant.Prompts.of(promptName))
                     .withInput(input)
                     .withMessageList(messages)
@@ -95,7 +95,7 @@ public class AskPanel extends Div {
         return orchestrator != null;
     }
 
-    AIController controller() {
+    AiController controller() {
         return controller;
     }
 

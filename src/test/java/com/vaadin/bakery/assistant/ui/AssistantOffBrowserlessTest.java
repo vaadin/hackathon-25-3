@@ -91,7 +91,7 @@ class AssistantOffBrowserlessTest extends SpringBrowserlessTest {
         var view = find(PhoneOrderView.class).single();
 
         var names = view.allTools().stream()
-                .map(com.vaadin.flow.component.ai.provider.LLMProvider.ToolSpec::getName)
+                .map(com.vaadin.flow.component.ai.provider.LlmProvider.ToolSpec::getName)
                 .toList();
         assertTrue(names.contains("get_form_state"), names.toString());
         assertTrue(names.contains("add_order_line"), names.toString());

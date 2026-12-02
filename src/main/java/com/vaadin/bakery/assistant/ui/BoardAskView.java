@@ -8,8 +8,8 @@ import com.vaadin.bakery.base.i18n.Translations;
 import com.vaadin.bakery.ordering.ui.BoardPanel;
 import com.vaadin.bakery.ordering.ui.OrderBoardView;
 import com.vaadin.bakery.people.Role;
-import com.vaadin.flow.component.ai.grid.AIDataRow;
-import com.vaadin.flow.component.ai.grid.GridAIController;
+import com.vaadin.flow.component.ai.grid.AiDataRow;
+import com.vaadin.flow.component.ai.grid.GridAiController;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.grid.Grid;
@@ -25,7 +25,7 @@ import jakarta.annotation.security.RolesAllowed;
  * Asking the board a question.
  *
  * It is a panel beside the board rather than something bolted onto it, because
- * {@code GridAIController} owns a grid of its own: it does not read the state
+ * {@code GridAiController} owns a grid of its own: it does not read the state
  * of a grid that is already on screen, it fills one from a query. So the board
  * keeps its columns, its sorting and its selection, and the answer to a
  * question arrives in a grid next to it whose columns are whatever the question
@@ -41,7 +41,7 @@ public class BoardAskView extends VerticalLayout implements BoardPanel {
     /** What the board's toolbar navigates to, so the two cannot drift apart. */
     public static final String SEGMENT = "ask";
 
-    private final Grid<AIDataRow> answers = new Grid<>();
+    private final Grid<AiDataRow> answers = new Grid<>();
     private final AskPanel ask;
 
     public BoardAskView(AssistantStatus assistant, AssistantPolicy policy, BakeryDatabase database,
@@ -67,7 +67,7 @@ public class BoardAskView extends VerticalLayout implements BoardPanel {
         answers.setSizeFull();
 
         ask = new AskPanel(assistant, policy, history, "board.ask", "order-board", answers,
-                () -> new GridAIController(answers, database));
+                () -> new GridAiController(answers, database));
         add(ask);
     }
 
@@ -80,7 +80,7 @@ public class BoardAskView extends VerticalLayout implements BoardPanel {
         return ask;
     }
 
-    Grid<AIDataRow> answers() {
+    Grid<AiDataRow> answers() {
         return answers;
     }
 }

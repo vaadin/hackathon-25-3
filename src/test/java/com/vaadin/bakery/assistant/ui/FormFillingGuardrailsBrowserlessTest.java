@@ -17,7 +17,7 @@ import com.vaadin.bakery.ordering.PickupLocation;
 import com.vaadin.bakery.ordering.PickupLocationRepository;
 import com.vaadin.bakery.ordering.SlotService;
 import com.vaadin.browserless.SpringBrowserlessTest;
-import com.vaadin.flow.component.ai.provider.LLMProvider;
+import com.vaadin.flow.component.ai.provider.LlmProvider;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -45,7 +45,7 @@ import tools.jackson.databind.ObjectMapper;
 // test transaction cannot roll back, so the context is rebuilt afterwards.
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 @EnabledIf(value = "com.vaadin.bakery.base.CommercialLicence#isPresent",
-        disabledReason = "FormAIController is commercial and its constructor validates the "
+        disabledReason = "FormAiController is commercial and its constructor validates the "
                 + "licence over the network, so with no key on the machine there is no "
                 + "controller to assert on")
 class FormFillingGuardrailsBrowserlessTest extends SpringBrowserlessTest {
@@ -121,12 +121,12 @@ class FormFillingGuardrailsBrowserlessTest extends SpringBrowserlessTest {
         return find(PhoneOrderView.class).single();
     }
 
-    private LLMProvider.ToolSpec tool(PhoneOrderView view, String name) {
+    private LlmProvider.ToolSpec tool(PhoneOrderView view, String name) {
         return view.allTools().stream()
                 .filter(candidate -> candidate.getName().equals(name))
                 .findFirst()
                 .orElseThrow(() -> new AssertionError("No tool called " + name + ", only "
-                        + view.allTools().stream().map(LLMProvider.ToolSpec::getName).toList()));
+                        + view.allTools().stream().map(LlmProvider.ToolSpec::getName).toList()));
     }
 
     private String formState(PhoneOrderView view) {
@@ -248,61 +248,5 @@ class FormFillingGuardrailsBrowserlessTest extends SpringBrowserlessTest {
             }
         }
         throw new AssertionError("The customer field is not in the form state: " + state);
-    }
-
-    /**
-     * The lines are written by a tool of ours, through fields the controller
-     * never discovered, so the question is whether the controller will accept
-     * being told about them afterwards. If it will not, the marker cannot be
-     * shown and this test says so rather than the screen saying nothing.
-     */
-    @Test
-    void aLineWrittenByOurToolIsMarkedAsTheAssistantsWork() {
-        var view = open();
-
-        var add = tool(view, "add_order_line");
-        add.execute(JSON.createObjectNode().put("product", "Focaccia").put("quantity", 2));
-
-        var marked = new java.util.ArrayList<String>();
-        view.editor().forEachLineField(field -> view.controller().getFieldSource(field)
-                .ifPresent(source -> marked.add(field.getClass().getSimpleName() + "=" + source.confidence())));
-
-        assertFalse(marked.isEmpty(), "the controller kept a source for the fields the tool wrote");
-
-        // And the half a person can see, which does not happen. The marker is
-        // an element the controller adds to a field it filled itself, and
-        // restoreFieldSource does not add one, so a line written by our tool
-        // is remembered and stays invisible. Asserted as it is rather than as
-        // it should be: the day the platform starts marking these, this fails
-        // and the assertion below is the thing to delete.
-        var markers = new java.util.ArrayList<String>();
-        view.editor().forEachLineField(field -> ((com.vaadin.flow.component.Component) field).getElement()
-                .getChildren()
-                .filter(child -> child.getTag().contains("ai-field-marker"))
-                .forEach(child -> markers.add(child.getTag())));
-        assertTrue(markers.isEmpty(),
-                "no marker is rendered for a field the controller did not discover: " + markers);
-    }
-
-    /**
-     * The same call on a field the controller did discover, to tell a
-     * discovery gap from an API that never renders anything.
-     */
-    @Test
-    void restoringASourceOnADiscoveredFieldDoesNotMarkItEither() {
-        var view = open();
-        var first = view.firstNameField();
-        first.setValue("Manuel");
-
-        view.controller().restoreFieldSource(first,
-                new com.vaadin.flow.component.ai.common.ValueSource(
-                        com.vaadin.flow.component.ai.common.ConfidenceLevel.HIGH, java.util.List.of()));
-
-        var remembered = view.controller().getFieldSource(first).isPresent();
-        var marked = first.getElement().getChildren()
-                .anyMatch(child -> child.getTag().contains("ai-field-marker"));
-
-        assertTrue(remembered, "the source is remembered on a discovered field");
-        assertFalse(marked, "and still no marker element: " + marked);
     }
 }

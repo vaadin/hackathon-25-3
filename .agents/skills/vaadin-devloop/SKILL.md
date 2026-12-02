@@ -1,6 +1,6 @@
 ---
 name: vaadin-devloop
-description: Requires Vaadin 25.3 or newer in the target application; on an older version the dev loop does not exist and none of this applies. Applies to any edit of Vaadin application source under src/main/java, src/main/resources or the frontend folder (src/main/frontend) — a view, component, layout, theme, stylesheet or TypeScript module — and makes that edit live in the already-running app, then verifies it in the browser. The edit itself is the trigger, not any particular wording: read this BEFORE touching such a file, and follow it again once the file is saved, because a source edit that has not been applied is not done, however small the edit looks. Also covers starting or restarting the app, checking whether a change is actually live, and any request to look at the app in a browser. Phrases like "make this live", "is the change running", "start the app", "reload", "hot reload", "apply my edits" and "why doesn't the page show my change" are explicit invocations, but none of them are required. A daemon owns the app process, so this replaces running the app through Maven.
+description: Makes a saved edit live in the already-running Vaadin application in seconds and verifies it there, through a daemon that owns the app process — so it replaces `mvn spring-boot:run`, `mvn jetty:run` and IDE run configurations for running the app, and replaces `mvn compile` and `mvn test` as the way to find out whether an edit works: a Maven cycle pays for a fresh JVM and Spring context to answer what `apply` answers without one. Read this BEFORE the first edit to Vaadin application source — a view, component, layout, theme, stylesheet or TypeScript module under src/main/java, src/main/resources or the frontend folder (src/main/frontend) — and follow it again once the file is saved, because a source edit that has not been applied is not done, however small the edit looks. Also covers starting or restarting the app, checking whether a change is actually live, and any request to look at the app in a browser; phrases like "make this live", "is the change running", "start the app", "reload", "hot reload", "apply my edits" and "why doesn't the page show my change" are explicit invocations, but none of them are required — the edit itself is the trigger. Requires Vaadin 25.3 or newer in the target application (`vaadin.version` in its pom.xml); on anything older the dev loop does not exist and none of this applies.
 ---
 
 # Vaadin dev loop
@@ -30,8 +30,8 @@ another application with `--app`, the version that counts is that application's.
 
 0. `.vaadin/vaadin-dev status` first — it costs milliseconds (no JVM per command) and
    everything after depends on the answer.
-1. If it says `stopped`, `.vaadin/vaadin-dev start` (~30 s cold; it blocks until the app
-   serves or fails).
+1. If it says `stopped`, `.vaadin/vaadin-dev start` — it blocks for ~30 s on a cold start, so
+   run it in the background and read the code while it boots.
 2. **Open the app in the browser now, before the first `apply`**, and keep that page open,
    unless the change ahead has no visual surface at all — step 5 defines which those are. A
    CSS or theme push has somewhere to land only if a page is already connected: with none,
@@ -49,6 +49,26 @@ another application with `--app`, the version that counts is that application's.
    verdict and the project's own tests, so opening a browser to look at nothing buys no
    evidence and costs the run a browser launch.
 
+   Use whatever browser automation you already have — a Playwright or browser MCP server, a
+   built-in browser tool, or the browser tests the project itself runs; one is preferred over
+   another only by convenience, and none of them is required. Snapshot or evaluate the open
+   page for the assertion, and read the browser console after each change (a `/favicon.ico`
+   404 is normal noise). The first snapshot after navigating is usually empty — Vaadin renders
+   client-side, so wait for a known element or re-snapshot before asserting. With no browser
+   automation at all, extend a `*BrowserTest` or `*IT` class the project already has, using the
+   element API it already depends on, and say that is where you verified.
+
+   **Never build a browser harness for one change** — it costs more than the change, and a loop
+   over ten viewport widths is one. Where the project ships a checker of its own, it is the
+   grader: run it and read its report instead of re-measuring by hand. *Verifying in the
+   browser* in [reference.md](reference.md) says what a run with no browser at all can and
+   cannot claim.
+
+**Verification ends the cycle.** A change `apply` reports live and step 5 has verified is
+finished; where the project has tests or checks that cover it, their passing *is* that
+verification. Go back to step 3 for work that is left, or for evidence that contradicts you —
+never to improve on a result that already met the bar.
+
 ## Commands
 
 ```
@@ -60,15 +80,35 @@ another application with `--app`, the version that counts is that application's.
 ```
 
 `vaadin-dev` is a Bash script, and the install goal marks it executable, so run it from a
-shell as written above. If your shell will not execute it — Windows checkouts carry no
-executable bit — run `bash .vaadin/vaadin-dev …` instead, or from `cmd`/PowerShell use
-`.\.vaadin\vaadin-dev.cmd`. Every command, option and exit code is identical whichever you
-use.
+shell as written above. On Windows, run `.\.vaadin\vaadin-dev.cmd` from `cmd`/PowerShell;
+elsewhere, if your shell will not execute the script, run `bash .vaadin/vaadin-dev …` instead.
+Every command, option and exit code is identical whichever you use, with one exception: where
+`ps` cannot report a process's start time (Git Bash, busybox), the bash launcher cannot tell a
+daemon that is running but not answering from an unrelated process that reused its pid, so it
+removes the record with a note naming the pid. `status` and `ping` then report no daemon;
+`apply`, `start` and `shutdown` try a fresh daemon, which cannot come up beside a wedged one, so
+they exit `70` with `daemon did not come up` - kill the pid from the note, then retry. The
+PowerShell launcher behind `vaadin-dev.cmd` exits `70` and names the pid wherever it can read
+the start time, which is why Windows should stick to it.
 
 **Never start the application through Maven** (`spring-boot:run`, `jetty:run`, an IDE run
 configuration): the daemon owns the app, and a second process fights it for the HTTP port. The
-daemon auto-spawns on first use and survives between commands, so every command — from any
-shell, agent or IDE — answers for the same running app.
+daemon auto-spawns on the first command other than `status` or `ping` and survives between
+commands, so every command — from any shell, agent or IDE — answers for the same running app.
+
+That holds for a **WAR project** too, and there the daemon runs the project's own `jetty:run`
+for you — a WAR has no main class, and its servlet container is a build plugin rather than a
+dependency, so the build is the only thing that knows how to start it. Once started, `status`
+names the runtime it chose (`runtime=jetty-ee10`). Nothing in the pom needs changing: the
+daemon turns the plugin's own rescanner off for its run, because two things redeploying the app
+on separate schedules is what the loop exists to prevent, and it says so in the app log.
+
+**And do not reach for Maven to check an edit.** `mvn compile` and `mvn test` boot a fresh JVM
+and a fresh Spring context to answer what `apply` answers against the app already running, and
+they answer a narrower question: that the code compiles, not that the change is live in the
+page. Compile errors come out of `apply` with the same diagnostics, against the same sources.
+Run the project's own test suite once, at the end, over the change as a whole — never as the
+per-edit feedback loop.
 
 ## What is in the loop
 
@@ -117,6 +157,7 @@ target/devloop/app.log, daemon.log          logs, under the target application
 | `hmr: N frontend file(s), applied by Vite (dev server up:…)` | Vite mode: the edit went live when you saved it |
 | `frontend → Failed` with `dev server: [vite] …` | Vite mode: Vite refused to compile the edit — exit `1`. Fix the file it names and re-apply; a restart cannot compile it either |
 | `hot-reload: redefineClasses(1); onHotswap completed=true` | Java hot-swapped, UI refreshed |
+| an `hmr:` line *and* a `hot-reload:` line | a mixed change-set; both halves are live, and `hmr:` answers for the stylesheet |
 | `→ live, but no Vaadin component was redefined` | bytes are live; interact with the view or reload to see it. **Do not re-apply** |
 | `compiling → runtime → restarting → Stable` | the app restarted — reload the page |
 | `restart: classpath changed (...)` | a pom edit moved the app's classpath |

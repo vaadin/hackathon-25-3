@@ -2,7 +2,7 @@
 
 A rewrite of the Vaadin Bakery starter on Vaadin 25.3, built specification first. Read `specs/` before writing code. The specifications are the source of truth, not this file and not the existing code.
 
-The application is moving to 25.4.0-rc1: features 17 and 18 in `specs/features/` and their epics are the plan, and epic 17 is not done until the stack table below says 25.4.
+The application runs on 25.4.0-rc1 since epic 17. Features 17 and 18 in `specs/features/` and their epics describe the move and what 25.4 added to it.
 
 Start at `NEXT.md`: where the work stopped, what to do next, and the traps that are already known.
 
@@ -10,8 +10,8 @@ Start at `NEXT.md`: where the work stopped, what to do next, and the traps that 
 
 | Thing | Version |
 | --- | --- |
-| Vaadin | 25.3.0-beta1 |
-| Spring Boot | 4.0.x |
+| Vaadin | 25.4.0-rc1 |
+| Spring Boot | 4.2.x |
 | Java | 21, JetBrains Runtime recommended |
 | Database | H2 by default, PostgreSQL under the `postgres` profile |
 | Tests | JUnit 6, `browserless-test-junit6`, TestBench only where a browser is required |
@@ -55,7 +55,7 @@ Always query the docs server before writing against a 25.4 API. It is a release 
 | `./mvnw` | Runs the application on 8080 |
 | `./mvnw verify` | Unit plus browserless tests, default profile. This is the gate |
 | `./mvnw verify -Pit` | Adds the TestBench integration tests |
-| `mvn flow:install-dev-cli` | Installs the dev loop. Note the prefix: in beta1 `vaadin:install-dev-cli` does not exist |
+| `mvn vaadin:install-dev-cli` | Installs the dev loop |
 | `.vaadin/vaadin-dev status` `start` `apply` `restart` | The dev loop |
 
 Never run the application through Maven and through the dev loop daemon at the same time.

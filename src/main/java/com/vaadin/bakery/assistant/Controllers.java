@@ -1,8 +1,9 @@
 package com.vaadin.bakery.assistant;
 
-import com.vaadin.flow.component.ai.orchestrator.AIController;
+import com.vaadin.flow.component.ai.orchestrator.AiController;
+import com.vaadin.flow.component.ai.orchestrator.RequestListener;
 import com.vaadin.flow.component.ai.orchestrator.ResponseListener;
-import com.vaadin.flow.component.ai.provider.LLMProvider;
+import com.vaadin.flow.component.ai.provider.LlmProvider;
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -14,16 +15,16 @@ import java.util.stream.Stream;
  * {@code controller.getTools()} and from nowhere else: {@code withTools(...)}
  * fills a separate, opaque {@code Object[]} meant for a provider that knows how
  * to read annotated objects, so an application that implements {@code
- * LLMProvider} itself, as the mock here does, never sees them. And
+ * LlmProvider} itself, as the mock here does, never sees them. And
  * {@code withController} takes one controller, so a surface cannot have both a
- * {@code FormAIController} and a tool of its own.
+ * {@code FormAiController} and a tool of its own.
  *
  * Delegating is the whole of the workaround, and it is small enough to keep.
  * Recorded in {@code specs/FEEDBACK-25.3.md}.
  */
-public record Controllers(AIController delegate, List<LLMProvider.ToolSpec> extra) implements AIController {
+public record Controllers(AiController delegate, List<LlmProvider.ToolSpec> extra) implements AiController {
 
-    public static Controllers of(AIController delegate, LLMProvider.ToolSpec... extra) {
+    public static Controllers of(AiController delegate, LlmProvider.ToolSpec... extra) {
         return new Controllers(delegate, List.of(extra));
     }
 
@@ -33,15 +34,15 @@ public record Controllers(AIController delegate, List<LLMProvider.ToolSpec> extr
      * tools of our own still work without it.
      */
     @Override
-    public List<LLMProvider.ToolSpec> getTools() {
+    public List<LlmProvider.ToolSpec> getTools() {
         return delegate == null ? extra
                 : Stream.concat(delegate.getTools().stream(), extra.stream()).toList();
     }
 
     @Override
-    public void onRequest() {
+    public void onRequest(RequestListener.RequestEvent event) {
         if (delegate != null) {
-            delegate.onRequest();
+            delegate.onRequest(event);
         }
     }
 

@@ -12,14 +12,14 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>4.0.7</version>
+        <version>4.2.0</version>
         <relativePath/>
     </parent>
 
     <properties>
         <java.version>21</java.version>
         <kotlin.version>2.1.20</kotlin.version>
-        <vaadin.version>25.3.0-beta1</vaadin.version>
+        <vaadin.version>25.4.0-rc1</vaadin.version>
         <spring-ai.version>2.0.0</spring-ai.version>
         <surefire.excludedGroups>live-ai</surefire.excludedGroups>
     </properties>
@@ -272,13 +272,6 @@
                         </goals>
                     </execution>
                 </executions>
-            </plugin>
-            <!-- beta1 workaround: vaadin-maven-plugin hides install-dev-cli, so the
-                 dev loop is installed with mvn flow:install-dev-cli. Remove at beta2. -->
-            <plugin>
-                <groupId>com.vaadin</groupId>
-                <artifactId>flow-maven-plugin</artifactId>
-                <version>${vaadin.version}</version>
             </plugin>
         </plugins>
     </build>

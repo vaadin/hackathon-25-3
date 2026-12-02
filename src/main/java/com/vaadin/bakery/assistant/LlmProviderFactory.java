@@ -1,6 +1,6 @@
 package com.vaadin.bakery.assistant;
 
-import com.vaadin.flow.component.ai.provider.LLMProvider;
+import com.vaadin.flow.component.ai.provider.LlmProvider;
 
 /**
  * A source of fresh providers.
@@ -14,8 +14,8 @@ import com.vaadin.flow.component.ai.provider.LLMProvider;
  * no Spring AI on the classpath at all.
  */
 @FunctionalInterface
-public interface LLMProviderFactory {
+public interface LlmProviderFactory {
 
     /** A provider for one orchestrator, with its own memory. */
-    LLMProvider newProvider();
+    LlmProvider newProvider();
 }

@@ -48,16 +48,15 @@ import com.vaadin.flow.component.textfield.TextArea;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.component.upload.Upload;
 import com.vaadin.flow.server.streams.UploadHandler;
-import com.vaadin.flow.component.ai.common.AIAttachment;
+import com.vaadin.flow.component.ai.common.AiAttachment;
 import com.vaadin.flow.component.ai.common.ConfidenceLevel;
 import com.vaadin.flow.component.ai.common.SourceExtract;
 import com.vaadin.flow.component.ai.form.FieldMarkerI18n;
 import com.vaadin.flow.component.ai.form.FieldValueChangeEvent;
 import com.vaadin.flow.component.ai.common.ConfidenceLevel;
-import com.vaadin.flow.component.ai.common.ValueSource;
-import com.vaadin.flow.component.ai.form.FormAIController;
+import com.vaadin.flow.component.ai.form.FormAiController;
 import com.vaadin.flow.component.ai.form.ValueOptions;
-import com.vaadin.flow.component.ai.orchestrator.AIOrchestrator;
+import com.vaadin.flow.component.ai.orchestrator.AiOrchestrator;
 import com.vaadin.flow.router.Menu;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
@@ -125,11 +124,11 @@ public class PhoneOrderView extends MasterDetailLayout {
     private final java.util.List<String> written = new java.util.ArrayList<>();
     private final Div filled = new Div();
     /** The photograph waiting to ride with the next prompt, if there is one. */
-    private AIAttachment staged;
-    private AIOrchestrator orchestrator;
+    private AiAttachment staged;
+    private AiOrchestrator orchestrator;
     private final CustomerService customerSearch;
     private final SlotService slotService;
-    private FormAIController controller;
+    private FormAiController controller;
 
     public PhoneOrderView(CatalogueService catalogue, AssistantStatus assistant, AssistantPolicy policy,
             OrderService orders, PickupLocationRepository locations, SlotService slots, CurrentUser currentUser,
@@ -336,7 +335,7 @@ public class PhoneOrderView extends MasterDetailLayout {
         // machine with no key.
         //
         // What it does need is a commercial key, and not because of what it
-        // does: `FormAIController`'s constructor validates the licence over
+        // does: `FormAiController`'s constructor validates the licence over
         // HTTP, and with no key that call blocks for five minutes and then
         // throws, which takes this whole view down with it. So the question is
         // asked first, from a file rather than from the network, and the view
@@ -369,7 +368,7 @@ public class PhoneOrderView extends MasterDetailLayout {
             //
             // No input component: this one is prompted from code, so that one
             // button can carry the pasted words and the photograph together.
-            orchestrator = AIOrchestrator.builder(assistant.newSession(), Prompts.of("phone-order"))
+            orchestrator = AiOrchestrator.builder(assistant.newSession(), Prompts.of("phone-order"))
                     .withMessageList(messages)
                     // What this panel said before the barista walked away from
                     // the screen. The map is empty because attachments are not
@@ -448,7 +447,7 @@ public class PhoneOrderView extends MasterDetailLayout {
      * it instead, which is also the only place it was ever legible.
      */
     private Upload attachment(VaadinIcon icon, String labelKey, String capture) {
-        var upload = new Upload(UploadHandler.inMemory((metadata, data) -> staged = new AIAttachment(
+        var upload = new Upload(UploadHandler.inMemory((metadata, data) -> staged = new AiAttachment(
                 metadata.fileName(), metadata.contentType(), data)));
         upload.setMaxFiles(1);
         upload.setAcceptedMimeTypes("image/*");
@@ -578,8 +577,8 @@ public class PhoneOrderView extends MasterDetailLayout {
      * model must never see, and the one field whose values it may search but
      * not invent.
      */
-    private FormAIController formController() {
-        var built = new FormAIController(aiForm);
+    private FormAiController formController() {
+        var built = new FormAiController(aiForm);
 
         // AC2, first rule. A staff only note is not a field the model gets to
         // have an opinion about, and a customer's words must never land in it.
@@ -681,26 +680,8 @@ public class PhoneOrderView extends MasterDetailLayout {
         };
     }
 
-    /**
-     * The fields our own tools write, marked as the assistant's work.
-     *
-     * `FormAIController` marks what it filled itself. The order lines and the
-     * pickup slot are written by tools of ours, through components the
-     * controller never discovered, so without this they look like something
-     * the barista typed. `restoreFieldSource` is the API for saying otherwise.
-     */
-    private void markWhatOurToolsWrote() {
-        if (controller == null) {
-            return;
-        }
-        var source = new ValueSource(ConfidenceLevel.HIGH, java.util.List.of());
-        editor.forEachLineField(field -> controller.restoreFieldSource(field, source));
-        controller.restoreFieldSource(picker.datePicker(), source);
-        controller.restoreFieldSource(picker.timeSelect(), source);
-    }
-
     /** The controller, for the tests that assert on what the model may do. */
-    FormAIController controller() {
+    FormAiController controller() {
         return controller;
     }
 
@@ -712,14 +693,14 @@ public class PhoneOrderView extends MasterDetailLayout {
      * bakery has to be allowed to say no with a reason. Both are also invisible
      * to field discovery, which does not walk into a {@code Composite}.
      */
-    private com.vaadin.flow.component.ai.provider.LLMProvider.ToolSpec[] tools(com.vaadin.flow.component.UI ui) {
-        return new com.vaadin.flow.component.ai.provider.LLMProvider.ToolSpec[] {
-                new OrderLineTool(catalogue, editor, ui).onWrite(this::markWhatOurToolsWrote),
+    private com.vaadin.flow.component.ai.provider.LlmProvider.ToolSpec[] tools(com.vaadin.flow.component.UI ui) {
+        return new com.vaadin.flow.component.ai.provider.LlmProvider.ToolSpec[] {
+                new OrderLineTool(catalogue, editor, ui),
                 new PickupSlotTool(slotService, picker, ui) };
     }
 
     /** Exactly what the model is handed, for the tests that assert on it. */
-    java.util.List<com.vaadin.flow.component.ai.provider.LLMProvider.ToolSpec> allTools() {
+    java.util.List<com.vaadin.flow.component.ai.provider.LlmProvider.ToolSpec> allTools() {
         return Controllers.of(controller, tools(UI.getCurrent())).getTools();
     }
 

@@ -10,7 +10,7 @@ import java.util.List;
  * and does not throw. It removes a component, and the first sign is a screen
  * that renders half of itself, usually in front of somebody.
  *
- * The file is named here as well, because "breadcrumbsComponent is off" is only
+ * The file is named here as well, because "a flag is off" is only
  * half an instruction: the other half is where to turn it on.
  */
 public final class RequiredFeatures {
@@ -22,9 +22,7 @@ public final class RequiredFeatures {
     }
 
     public static final List<Feature> ALL = List.of(
-            new Feature("breadcrumbsComponent", "Checkout trail and order detail"),
-            new Feature("switchComponent", "Availability and lock toggles"),
-            new Feature("aiComponents", "The assistant"));
+            new Feature("copilotExperimentalFeatures", "Copilot features shown in the demo"));
 
     private RequiredFeatures() {
     }

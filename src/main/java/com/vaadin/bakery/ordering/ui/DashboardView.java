@@ -13,7 +13,7 @@ import com.vaadin.bakery.people.Role;
 import com.vaadin.bakery.base.i18n.Translations;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.charts.Chart;
-import com.vaadin.flow.component.ai.chart.ChartAIController;
+import com.vaadin.flow.component.ai.chart.ChartAiController;
 import com.vaadin.flow.component.charts.model.ChartType;
 import com.vaadin.flow.component.charts.model.DataLabels;
 import com.vaadin.flow.component.charts.model.DataSeries;
@@ -113,7 +113,7 @@ public class DashboardView extends VerticalLayout {
         var asked = chart(ChartType.COLUMN);
         asked.addClassName("dashboard__asked");
         ask = new AskPanel(assistant, policy, history, "dashboard.ask", "dashboard", asked,
-                () -> new ChartAIController(asked, database));
+                () -> new ChartAiController(asked, database));
 
         add(Translations.bindText(new H2(), "dashboard.title"), selector, panels, ask);
 

@@ -23,6 +23,7 @@ import com.vaadin.flow.router.QueryParameters;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -38,6 +39,21 @@ import org.springframework.test.context.ActiveProfiles;
 @org.springframework.test.annotation.DirtiesContext(
         classMode = org.springframework.test.annotation.DirtiesContext.ClassMode.AFTER_CLASS)
 class CheckoutBrowserlessTest extends SpringBrowserlessTest {
+
+    /**
+     * The order received toast stays until it is dismissed. From 25.4 the
+     * browserless teardown destroys the session, the UI is removed with the
+     * toast still in it, and {@code Notification.onDetach} throws because it
+     * asks a UI that is going away to run before the next response. So the
+     * toast is taken off while the UI is still there. The row is in
+     * {@code specs/FEEDBACK-25.4.md}.
+     */
+    @AfterEach
+    void dismissTheToastBeforeTheSessionGoes() {
+        find(com.vaadin.flow.component.notification.Notification.class).all()
+                .forEach(notification -> notification.getElement().removeFromParent());
+    }
+
 
     @Autowired
     private ApplicationContext context;

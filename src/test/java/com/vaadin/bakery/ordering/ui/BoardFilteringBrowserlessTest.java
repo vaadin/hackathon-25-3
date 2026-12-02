@@ -66,7 +66,7 @@ class BoardFilteringBrowserlessTest extends SpringBrowserlessTest {
     }
 
     private TextField searchField() {
-        return find(TextField.class).first();
+        return find(TextField.class).atIndex(1);
     }
 
     private Checkbox pastToggle() {

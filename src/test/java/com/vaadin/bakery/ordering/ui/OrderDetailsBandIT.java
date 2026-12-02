@@ -29,9 +29,16 @@ class OrderDetailsBandIT extends BrowserIT {
                 + "reference.click();");
     }
 
-    /** Tiles per row, read from where they actually sit. */
+    /**
+     * Boxes per row, read from where they actually sit. Every box in the band
+     * counts, the order lines, the allergens and the history, because they
+     * share one grid: counting order lines alone made the test depend on which
+     * order the shifted dataset put first, and an order of one line reflows
+     * nothing.
+     */
     private long tilesPerRow() {
-        return (Long) script("var tiles = [...document.querySelectorAll('.order-board__tile')];"
+        return (Long) script("var tiles = [...document.querySelectorAll("
+                + "'.order-board__tile, .order-board__band-allergens, .order-board__band-history')];"
                 + "if (tiles.length === 0) { return 0; }"
                 + "var top = Math.round(tiles[0].getBoundingClientRect().top);"
                 + "return tiles.filter(function (t) {"

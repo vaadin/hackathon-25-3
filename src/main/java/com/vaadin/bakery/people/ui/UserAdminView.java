@@ -116,17 +116,26 @@ public class UserAdminView extends VerticalLayout {
 
     /** Crud's own buttons and its delete confirmation, in the reader's language. */
     private CrudI18n texts(java.util.Locale locale) {
-        var i18n = CrudI18n.createDefault();
+        // Not createDefault(), which is deprecated: a fresh instance falls back to
+        // the component's own texts for anything left unset. The confirmations
+        // are not created with it, so the delete one is built here.
+        var i18n = new CrudI18n();
         i18n.setNewItem(getTranslation(locale, "admin.user.new"));
         i18n.setEditItem(getTranslation(locale, "admin.user.edit"));
         i18n.setSaveItem(getTranslation(locale, "admin.save"));
         i18n.setDeleteItem(getTranslation(locale, "admin.delete"));
         i18n.setCancel(getTranslation(locale, "admin.cancel"));
         i18n.setEditLabel(getTranslation(locale, "admin.edit"));
-        i18n.getConfirm().getDelete().setTitle(getTranslation(locale, "admin.user.delete.title"));
-        i18n.getConfirm().getDelete().setContent(getTranslation(locale, "admin.user.delete.body"));
-        i18n.getConfirm().getDelete().getButton().setConfirm(getTranslation(locale, "admin.delete"));
-        i18n.getConfirm().getDelete().getButton().setDismiss(getTranslation(locale, "admin.cancel"));
+        var button = new CrudI18n.Confirmations.Confirmation.Button();
+        button.setConfirm(getTranslation(locale, "admin.delete"));
+        button.setDismiss(getTranslation(locale, "admin.cancel"));
+        var delete = new CrudI18n.Confirmations.Confirmation();
+        delete.setTitle(getTranslation(locale, "admin.user.delete.title"));
+        delete.setContent(getTranslation(locale, "admin.user.delete.body"));
+        delete.setButton(button);
+        var confirmations = new CrudI18n.Confirmations();
+        confirmations.setDelete(delete);
+        i18n.setConfirm(confirmations);
         return i18n;
     }
 

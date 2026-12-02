@@ -84,14 +84,14 @@ public final class ColumnChooser {
      * {@code Component} and not {@code AbstractColumn}, so it has no header API
      * at all, and neither the default header row nor a prepended one has a cell
      * for it. A {@code GridContextMenu} reaches the whole header, the select all
-     * cell included, and its dynamic content handler is given {@code null} when
+     * cell included, and its dynamic content provider is given no item when
      * the menu is opened there rather than on a row, which is what makes "the
      * header only" expressible.
      */
     public static <T> GridContextMenu<T> onHeaderOf(Grid<T> grid, List<Entry<T>> entries) {
         var menu = grid.addContextMenu();
         // Rows have their own actions; this menu is about the table's shape.
-        menu.setDynamicContentHandler(item -> item == null);
+        menu.setDynamicContentProvider(context -> context.item() == null);
         for (Entry<T> entry : entries) {
             menu.addItem(toggleFor(entries, entry));
         }

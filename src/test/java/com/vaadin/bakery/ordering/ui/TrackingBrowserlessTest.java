@@ -47,10 +47,10 @@ class TrackingBrowserlessTest extends SpringBrowserlessTest {
         var order = orders.findAll().getFirst();
 
         open(order.getReference(), "not-the-token");
-        var withWrongToken = find(H2.class).first().getText();
+        var withWrongToken = find(H2.class).atIndex(1).getText();
 
         open("ORD-2026-999999", "anything");
-        var withWrongReference = find(H2.class).first().getText();
+        var withWrongReference = find(H2.class).atIndex(1).getText();
 
         assertEquals(withWrongReference, withWrongToken, "no oracle: both say the same thing");
         assertTrue(withWrongToken.contains("cannot find"));

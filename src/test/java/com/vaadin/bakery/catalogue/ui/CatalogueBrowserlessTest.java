@@ -123,7 +123,7 @@ class CatalogueBrowserlessTest extends SpringBrowserlessTest {
     void choosingACategoryKeepsOnlyThatCategory() {
         navigate(StorefrontView.class);
         @SuppressWarnings("unchecked")
-        var category = (Select<String>) find(Select.class).first();
+        var category = (Select<String>) find(Select.class).atIndex(1);
 
         category.setValue("Drinks");
 

@@ -34,7 +34,7 @@ class ProductCardContentBrowserlessTest extends SpringBrowserlessTest {
     private CatalogueService catalogue;
 
     private Div firstCard() {
-        return find(Div.class).withClassName("product-card").first();
+        return find(Div.class).withClassName("product-card").atIndex(1);
     }
 
     private Div cardFor(String productName) {
@@ -91,8 +91,8 @@ class ProductCardContentBrowserlessTest extends SpringBrowserlessTest {
         navigate(StorefrontView.class);
         var card = firstCard();
 
-        var titleHref = find(Anchor.class).withClassName("product-card__title").first().getHref();
-        var imageLink = find(Anchor.class).withClassName("product-card__image-link").first();
+        var titleHref = find(Anchor.class).withClassName("product-card__title").atIndex(1).getHref();
+        var imageLink = find(Anchor.class).withClassName("product-card__image-link").atIndex(1);
 
         assertEquals(titleHref, imageLink.getHref(),
                 "the photo leads where the title leads");

@@ -4,7 +4,7 @@ import com.vaadin.bakery.catalogue.CatalogueService;
 import com.vaadin.bakery.catalogue.Product;
 import com.vaadin.bakery.ordering.CartLine;
 import com.vaadin.bakery.ordering.ui.OrderLineEditor;
-import com.vaadin.flow.component.ai.provider.LLMProvider;
+import com.vaadin.flow.component.ai.provider.LlmProvider;
 import com.vaadin.flow.component.ai.provider.ToolException;
 import java.util.ArrayList;
 import java.util.List;
@@ -15,7 +15,7 @@ import tools.jackson.databind.JsonNode;
  * Adding a line to the order under edit.
  *
  * This is a tool rather than a form field, because the lines are a list that
- * grows: {@code FormAIController} fills fields that already exist, and the
+ * grows: {@code FormAiController} fills fields that already exist, and the
  * second line of an order has no field until the first one is filled. A tool
  * has no such problem, and it is also the only place the two rules of AC2 that
  * concern a line can be enforced in one piece of code that the model learns
@@ -25,7 +25,7 @@ import tools.jackson.databind.JsonNode;
  * It names what was wrong and what would be right, because a refusal the model
  * cannot act on just produces the same call again.
  */
-public final class OrderLineTool implements LLMProvider.ToolSpec {
+public final class OrderLineTool implements LlmProvider.ToolSpec {
 
     private static final int MIN = 1;
     private static final int MAX = 99;
@@ -33,15 +33,6 @@ public final class OrderLineTool implements LLMProvider.ToolSpec {
     private final CatalogueService catalogue;
     private final OrderLineEditor editor;
     private final com.vaadin.flow.component.UI ui;
-
-    /** Told about every field this tool writes, so somebody can mark them. */
-    private java.lang.Runnable onWrite = () -> {
-    };
-
-    public OrderLineTool onWrite(java.lang.Runnable action) {
-        this.onWrite = action;
-        return this;
-    }
 
     public OrderLineTool(CatalogueService catalogue, OrderLineEditor editor, com.vaadin.flow.component.UI ui) {
         this.catalogue = catalogue;
@@ -98,9 +89,6 @@ public final class OrderLineTool implements LLMProvider.ToolSpec {
             var lines = new ArrayList<>(editor.getLines());
             lines.add(new CartLine(product.getId(), quantity, null));
             editor.setLines(List.copyOf(lines));
-            // The lines are ours, not the controller's, so nothing would mark
-            // them as written by the assistant unless we say so.
-            onWrite.run();
             return "Added " + quantity + " x " + product.getName() + ".";
         });
     }
