@@ -6,9 +6,9 @@ package com.vaadin.bakery.catalogue;
  */
 public final class ProductImages {
 
-    public static final String STATIC_PATH = "/images/products/";
-    public static final String UPLOADED_PATH = "/images/product/";
-    public static final String PLACEHOLDER = "/images/products/placeholder.webp";
+    public static final String STATIC_PATH = "images/products/";
+    public static final String UPLOADED_PATH = "images/product/";
+    public static final String PLACEHOLDER = "images/products/placeholder.webp";
 
     private ProductImages() {
     }

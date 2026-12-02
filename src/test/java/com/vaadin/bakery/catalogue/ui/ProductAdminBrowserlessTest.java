@@ -106,7 +106,7 @@ class ProductAdminBrowserlessTest extends SpringBrowserlessTest {
 
         var source = editor.photoSource();
         assertTrue(source != null && !source.isBlank(), "the frame points somewhere: " + source);
-        assertTrue(source.contains("/images/"), "at a product image: " + source);
+        assertTrue(source.startsWith("images/"), "at a product image: " + source);
         editor.close();
     }
 

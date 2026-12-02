@@ -25,9 +25,9 @@ public class ObservabilityStatus {
     private static final String KIT_CLASS = "com.vaadin.observability.spring.ObservabilityConfiguration";
 
     /** What the kit's own endpoint is called under the actuator. */
-    public static final String METRICS_PATH = "/actuator/prometheus";
-    public static final String INSIGHTS_PATH = "/actuator/vaadin/observability";
-    public static final String HEALTH_PATH = "/actuator/health";
+    public static final String METRICS_PATH = "actuator/prometheus";
+    public static final String INSIGHTS_PATH = "actuator/vaadin/observability";
+    public static final String HEALTH_PATH = "actuator/health";
 
     public enum Reason {
 
