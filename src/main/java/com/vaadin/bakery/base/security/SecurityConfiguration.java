@@ -2,6 +2,7 @@ package com.vaadin.bakery.base.security;
 
 import com.vaadin.bakery.base.ui.LoginView;
 import com.vaadin.bakery.people.Role;
+import com.vaadin.flow.component.UI;
 import com.vaadin.flow.spring.security.VaadinSecurityConfigurer;
 import jakarta.servlet.DispatcherType;
 import org.springframework.context.annotation.Bean;
@@ -89,7 +90,19 @@ public class SecurityConfiguration {
                         // The actuator is not here any more: it has a chain of
                         // its own above, because a scraper cannot log in.
                         )
-                .with(VaadinSecurityConfigurer.vaadin(), vaadin -> vaadin.loginView(LoginView.class))
+                // Behind a proxy that strips a path prefix, the default
+                // handler builds the target from the context path and lands
+                // on the host root. "." resolves against the page's base,
+                // which is the application root whatever the prefix.
+                .with(VaadinSecurityConfigurer.vaadin(), vaadin -> vaadin.loginView(LoginView.class)
+                        .logoutSuccessHandler((request, response, authentication) -> {
+                            var ui = UI.getCurrent();
+                            if (ui != null) {
+                                ui.getPage().setLocation(".");
+                            } else {
+                                response.sendRedirect(request.getContextPath() + "/");
+                            }
+                        }))
                 .build();
     }
 }
